@@ -19,33 +19,62 @@ DEFAULT_PLACEMENTS = ["wp_wf_03", "classical", "default"]
 DEFAULT_OUTPUT_FILE = "device_data.pkl"
 
 
-def load_testcase(topology, topology_setup_dir, suffix='wp_wf'):
-    testcase_name = f"{topology}_{suffix}"
-    suffix_dir_path = os.path.join(topology_setup_dir, testcase_name)
+def _find_file(candidates):
+    for path in candidates:
+        if path and os.path.isfile(path):
+            return path
+    return None
 
-    if not os.path.isdir(suffix_dir_path):
-        warnings.warn(f"{suffix_dir_path} is not valid directory", UserWarning)
+
+def load_testcase(topology, results_dir="results", suffix='wp_wf', test_dir="test", prefer_fresh=False):
+    """Load placement outputs and metadata from either bundled or freshly generated layouts.
+
+    Supports both:
+      1. Bundled layout: results/<topology>/<topology>_<suffix>/{.gp.def,.lg.def,_params.pkl,_db.pkl}
+      2. Fresh Placer output: results/<topology>_<suffix>/{.gp.def,.lg.def}
+         paired with test/<topology>/<suffix>/{_params.pkl,_db.pkl}
+    """
+    testcase_name = f"{topology}_{suffix}"
+    bundled_dir = os.path.join(results_dir, topology, testcase_name)
+    flat_result_dir = os.path.join(results_dir, testcase_name)
+    meta_dir = os.path.join(test_dir, topology, suffix)
+
+    if prefer_fresh:
+        meta_order = (flat_result_dir, meta_dir, bundled_dir)
+        def_order = (flat_result_dir, bundled_dir)
+    else:
+        meta_order = (bundled_dir, flat_result_dir, meta_dir)
+        def_order = (bundled_dir, flat_result_dir)
+
+    search_dirs = [d for d in (bundled_dir, flat_result_dir, meta_dir) if os.path.isdir(d)]
+    if not search_dirs:
+        warnings.warn(
+            f"No results directory found for {testcase_name} (checked {bundled_dir} and {flat_result_dir})",
+            UserWarning,
+        )
+        return None
+
+    params_path = _find_file([os.path.join(d, f"{testcase_name}_params.pkl") for d in meta_order])
+    db_path = _find_file([os.path.join(d, f"{testcase_name}_db.pkl") for d in meta_order])
+    gp_def_path = _find_file([os.path.join(d, f"{testcase_name}.gp.def") for d in def_order])
+    lg_def_path = _find_file([os.path.join(d, f"{testcase_name}.lg.def") for d in def_order])
+
+    if not params_path or not db_path:
+        warnings.warn(f"Missing params/db pkl files for {testcase_name}", UserWarning)
+        return None
+    if not lg_def_path:
+        warnings.warn(f"Missing legalized DEF ({testcase_name}.lg.def) for {testcase_name}", UserWarning)
         return None
 
     testcase = defaultdict()
-    for cur_file in sorted(os.listdir(suffix_dir_path)):
-        file_path = os.path.join(suffix_dir_path, cur_file)
-        if file_path.endswith('.log'):
-            testcase["log"] = file_path
-        elif file_path.endswith(f'{testcase_name}_params.pkl'):
-            with open(file_path, 'rb') as f:
-                testcase['params'] = pickle.load(f)
-        elif file_path.endswith(f'{testcase_name}_db.pkl'):
-            with open(file_path, 'rb') as f:
-                testcase['db'] = pickle.load(f)
-
-    assert 'params' in testcase and 'db' in testcase, (
-        f"Missing params/db pkl files in {suffix_dir_path}"
-    )
+    with open(params_path, 'rb') as f:
+        testcase['params'] = pickle.load(f)
+    with open(db_path, 'rb') as f:
+        testcase['db'] = pickle.load(f)
 
     testcase["lef"] = testcase['params'].file_paths["lef"]
-    testcase["def"] = os.path.join(suffix_dir_path, f"{testcase_name}.gp.def")
-    testcase["lg_def"] = os.path.join(suffix_dir_path, f"{testcase_name}.lg.def")
+    testcase["def"] = gp_def_path
+    testcase["lg_def"] = lg_def_path
     return testcase
 
 
@@ -92,6 +121,8 @@ def main():
     parser.add_argument("--topologies", nargs="+", default=DEFAULT_TOPOLOGIES, help="Topologies to evaluate")
     parser.add_argument("--placements", nargs="+", default=DEFAULT_PLACEMENTS, help="Placement suffixes to compare")
     parser.add_argument("--results-dir", default="results", help="Root results directory")
+    parser.add_argument("--test-dir", default="test", help="Root test metadata directory")
+    parser.add_argument("--prefer-fresh", action="store_true", help="Prefer freshly generated results/<topology>_<suffix> over bundled examples")
     parser.add_argument("--output", default=DEFAULT_OUTPUT_FILE, help="Output pickle file path")
     args = parser.parse_args()
 
@@ -102,9 +133,14 @@ def main():
     print("-" * 68)
 
     for topology in args.topologies:
-        topology_setup_dir = os.path.join(args.results_dir, topology)
         for placement_suffix in args.placements:
-            testcase = load_testcase(topology, topology_setup_dir, suffix=placement_suffix)
+            testcase = load_testcase(
+                topology,
+                results_dir=args.results_dir,
+                suffix=placement_suffix,
+                test_dir=args.test_dir,
+                prefer_fresh=args.prefer_fresh,
+            )
             if testcase is None:
                 continue
 

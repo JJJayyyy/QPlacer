@@ -28,7 +28,30 @@ Researchers on quantum hardware device design, quantum device manufacture, and q
   ([paper](https://arxiv.org/abs/2411.02447))
 
 
-## Installation
+## Quick Start (Recommended)
+
+After cloning the repository and starting Docker, a single `Makefile` auto-detects **Linux + NVIDIA GPU** vs **macOS (Apple Silicon / Intel) & CPU-only Linux**:
+
+```bash
+# 1. Build the matching Docker image (qplacer:cuda or qplacer:cpu) and compile C++ operators
+make setup
+
+# 2. Run end-to-end: benchmark generation -> QPlacer + Classical placement -> collision & circuit evaluation
+make run TOPOLOGY=grid-25
+
+# Or run another topology (e.g., falcon, grid-64, eagle, Aspen-11, xtree-53)
+make run TOPOLOGY=falcon
+
+# Or open an interactive shell inside the container
+make shell
+```
+
+Inside the container, you can also invoke `qplacer/run_qplacer.py` directly for fine-grained control:
+```bash
+python run_qplacer.py --topology falcon --partition-size 0.3 --compare-classical --eval --simulate
+```
+
+## Manual Installation
 
 This project is best built using a [Docker](https://hub.docker.com) container to streamline the process and manage all dependencies efficiently. [CMake](https://cmake.org) is adopted as the makefile system.
 

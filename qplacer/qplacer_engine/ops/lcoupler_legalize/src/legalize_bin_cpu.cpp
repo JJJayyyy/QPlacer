@@ -199,22 +199,23 @@ void legalizeBinCPU(
 
         if (!lr_flag) {
             std::reverse(cells.begin(), cells.end());
-            for (int edge_idx=0; edge_idx<node_in_group.size(); edge_idx++) {
-                total_length += node_in_group[edge_idx].size();         
+            for (int edge_idx = 0; edge_idx < static_cast<int>(node_in_group.size()); edge_idx++) {
+                total_length += node_in_group[edge_idx].size();
                 edge_lengths.push_back(total_length);
-            }   
+            }
         } else {
-            for (int edge_idx=node_in_group.size()-1; edge_idx>=0; edge_idx--) {
-                total_length += node_in_group[edge_idx].size();         
+            for (int edge_idx = static_cast<int>(node_in_group.size()) - 1; edge_idx >= 0; edge_idx--) {
+                total_length += node_in_group[edge_idx].size();
                 edge_lengths.push_back(total_length);
-            }   
+            }
         }
 
         int counter = 0;
         // ci -> cell idx
         for (int ci = bin_cells.at(i).size()-1; ci >= 0; --ci) {
             // legalize a new edge, clean the edge_touch_blanks 
-            if (total_bins-1 - ci == edge_lengths[edge_idx]) {     // ci is descending 
+            if (!edge_lengths.empty() && edge_idx < static_cast<int>(edge_lengths.size())
+                && total_bins - 1 - ci == edge_lengths[edge_idx]) {     // ci is descending 
                 for (auto& inner_vector : edge_touch_blanks) {
                     inner_vector.clear();
                 }
@@ -500,6 +501,7 @@ void legalizeBinCPU(
                 }
                 bin_cells.at(i).erase(bin_cells.at(i).begin()+ci);  // remove from cells 
 
+                if (!edge_lengths.empty()) {
                 // best blank
                 int best_blank_bin_id = bin_id_x*blank_num_bins_y+best_blank_bin_id_y; 
                 Blank<T> best_blank;                                     
@@ -582,6 +584,7 @@ void legalizeBinCPU(
                         touch_blanks_end_y = row_idx;
                     }
                 }
+                } // if (!edge_lengths.empty())
             }
         }
         std::cout << "counter: " << counter << ", bin_cells[0].size(): " << bin_cells[0].size() << std::endl; 

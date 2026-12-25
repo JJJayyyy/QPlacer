@@ -13,7 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         git \
         zlib1g-dev \
         libcairo2-dev \
-        libboost-all-dev \
+        libboost-graph-dev \
+        libboost-regex-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Create conda environment matching QPlacer Python dependencies
