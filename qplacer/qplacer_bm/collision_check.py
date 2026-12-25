@@ -1,4 +1,4 @@
-from shapely.geometry import Polygon, Point
+from shapely.geometry import Polygon, Point, box
 from shapely.affinity import translate
 import matplotlib.colors as mcolors
 from matplotlib.patches import Patch
@@ -207,31 +207,28 @@ class FreqCollisionChecker:
 
         edge_collisions = []
         self.edge_collision_map = defaultdict(float)
-        for comp1, comp2 in itertools.combinations(self.wireblk_polygons, 2):
-            edge1 = self.wireblk_to_edge_map[comp1]
-            edge2 = self.wireblk_to_edge_map[comp2]
-            # freq1 = self.component_to_freq_map[comp1]
-            # freq2 = self.component_to_freq_map[comp2]
-            if edge1 != edge2:
+        wireblk_items = [
+            (name, poly, poly.bounds, self.wireblk_to_edge_map[name])
+            for name, poly in self.wireblk_polygons.items()
+        ]
+        n_wireblk = len(wireblk_items)
+        for i in range(n_wireblk):
+            comp1, _, (minx1, miny1, maxx1, maxy1), edge1 = wireblk_items[i]
+            for j in range(i + 1, n_wireblk):
+                comp2, _, (minx2, miny2, maxx2, maxy2), edge2 = wireblk_items[j]
+                if edge1 == edge2:
+                    continue
+                if minx1 > maxx2 or maxx1 < minx2 or miny1 > maxy2 or maxy1 < miny2:
+                    continue
                 boundry, collision, overlap = self.get_wireblk_collision_boundry(comp1, comp2, verbal=verbal)
-                if overlap: 
-                    self.has_overlap = True 
-                if boundry != None:
-                    if collision:
-                        x, y = boundry.xy
-                        self.total_collision_length += boundry.length
-                        ax.plot(x, y, color=self.collision_color, linewidth=collision_width)
-                        edge_collisions.append((edge1, edge2))
-                        self.edge_collision_map[(edge1, edge2)] += boundry.length
-
-        # complexity so high only for qubit has same frequency as resonators
-        # for comp1, comp2 in itertools.combinations(self.all_polygons, 2):
-        #     if self.wireblk_edge_map[comp1] != self.wireblk_edge_map[comp2]:
-        #         shared_edge = self.get_collision_boundry(comp1, comp2)
-        #         if shared_edge:
-        #             x, y = shared_edge.xy
-        #             self.total_collision_length += shared_edge.length
-        #             ax.plot(x, y, color=collision_color, linewidth=collision_width)
+                if overlap:
+                    self.has_overlap = True
+                if boundry is not None and collision:
+                    x, y = boundry.xy
+                    self.total_collision_length += boundry.length
+                    ax.plot(x, y, color=self.collision_color, linewidth=collision_width)
+                    edge_collisions.append((edge1, edge2))
+                    self.edge_collision_map[(edge1, edge2)] += boundry.length
         
         flat_qubit_collisions = [item for pair in qubit_collisions for item in pair]
         flat_edge_collisions = [item for pairs in edge_collisions for pair in pairs for item in pair]
@@ -265,13 +262,9 @@ class FreqCollisionChecker:
         plt.xlabel('X-axis (microns)')
         plt.ylabel('Y-axis (microns)')
 
-        # legend_elements = [Patch(facecolor=self.qubit_f_cm[freq], label=freq) for freq in self.freq_list]
-        # legend_elements.append(Patch(facecolor=self.collision_color, label='collision'))
-        # plt.legend(handles=legend_elements, title="Frequencies", loc='upper left', bbox_to_anchor=(1, 1))
-        # plt.subplots_adjust(right=0.1)
-        plt.tight_layout()
         fig_path = f'{self.params.debugging_dir}/{self.params.topology}_cc{suffix}.pdf'
-        plt.savefig(fig_path)
+        fig.savefig(fig_path, bbox_inches='tight')
+        plt.close(fig)
         logging.info(f'Save figure {fig_path}')
         return len(count_sum)
 
@@ -306,7 +299,8 @@ class FreqCollisionChecker:
         plt.subplots_adjust(right=0.75)
         plt.tight_layout()
         fig_path = f'{self.params.debugging_dir}/{self.params.topology}_layout.png'
-        plt.savefig(fig_path)
+        fig.savefig(fig_path, bbox_inches='tight')
+        plt.close(fig)
         logging.info(f'Save figure {fig_path}')
 
 
@@ -344,7 +338,8 @@ class FreqCollisionChecker:
         plt.subplots_adjust(right=0.75)
         plt.tight_layout()
         fig_path = f'{self.params.debugging_dir}/{self.params.topology}_layout.png'
-        plt.savefig(fig_path)
+        fig.savefig(fig_path, bbox_inches='tight')
+        plt.close(fig)
         logging.info(f'Save figure {fig_path}')
 
 
@@ -445,6 +440,7 @@ class FreqCollisionChecker:
                 'overlap with poly: {}'.format(self.pos_2_poly[new_row][new_col])
             self.grid[new_row][new_col] = idx
             self.pos_2_poly[new_row][new_col] = qubit_name
+            new_positions.append((new_row, new_col))
 
         # change poly
         # print(self.all_polygons[qubit_name].centroid)
@@ -712,10 +708,12 @@ class FreqCollisionChecker:
 
 
     def get_min_bounding_rect(self):
-        polygons_union = list(self.all_polygons.values())[0]
-        for polygon in list(self.all_polygons.values())[1:]:
-            polygons_union = polygons_union.union(polygon)
-        return polygons_union.envelope
+        bounds = [poly.bounds for poly in self.all_polygons.values()]
+        minx = min(b[0] for b in bounds)
+        miny = min(b[1] for b in bounds)
+        maxx = max(b[2] for b in bounds)
+        maxy = max(b[3] for b in bounds)
+        return box(minx, miny, maxx, maxy)
 
 
     def build_potential_freq_collisions_map(self, nodes_order, verbal=False):

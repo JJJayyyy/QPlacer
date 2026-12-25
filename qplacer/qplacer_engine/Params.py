@@ -12,7 +12,6 @@ class Params:
         @brief initialization
         """
         filename = os.path.join(os.path.dirname(__file__), 'params.json')
-        print(filename)
         self.__dict__ = {}
         params_dict = {}
         with open(filename, "r") as f:
@@ -53,10 +52,7 @@ class Params:
         description_length_map = []
 
         def getDefaultColumn(key, value):
-            if sys.version_info.major < 3: # python 2
-                flag = isinstance(value['default'], unicode)
-            else: #python 3
-                flag = isinstance(value['default'], str)
+            flag = isinstance(value['default'], str)
             if flag and not value['default'] and 'required' in value: 
                 return value['required']
             else:

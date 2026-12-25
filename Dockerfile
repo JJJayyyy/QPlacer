@@ -2,8 +2,6 @@
 FROM pytorch/pytorch:2.2.2-cuda11.8-cudnn8-devel
 
 ENV DEBIAN_FRONTEND=noninteractive
-ENV QISKIT_METAL_HEADLESS=1
-ENV QT_QPA_PLATFORM=offscreen
 
 # Install system build and runtime dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -13,17 +11,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         flex \
         libfl-dev \
         git \
-        pkg-config \
         zlib1g-dev \
         libcairo2-dev \
         libboost-all-dev \
-        libkrb5-dev \
-        libgl1 \
-        libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
 # Create conda environment matching QPlacer Python dependencies
-RUN conda create -y --name qplacer_env python=3.9 pip "geopandas=0.14.4" "shapely<2" -c conda-forge \
+RUN conda create -y --name qplacer_env python=3.9 pip -c conda-forge \
     && conda clean -afy \
     && conda init bash
 

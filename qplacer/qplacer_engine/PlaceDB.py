@@ -862,10 +862,11 @@ row height = %g, site width = %g
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        logging.error("One input parameters in json format in required")
+        logging.error("One input parameter file in json format is required")
+        sys.exit(1)
 
     params = Params.Params()
-    params.load(sys.argv[sys.argv[1]])
+    params.load(sys.argv[1])
     logging.info("parameters = %s" % (params))
 
     db = PlaceDB()

@@ -51,24 +51,7 @@ Placement Results → device_characterization.py → device_data.pkl
 
 ## Dependencies
 
-### device_characterization.py
-```
-numpy==1.26.4
-shapely==1.8.5.post1
-matplotlib==3.6.0
-qiskit-metal==0.1.2
-networkx==2.8.7
-geopandas==0.14.4
-```
-
-### circuit_simulation.py
-```
-numpy==1.26.4
-qiskit==0.39.5
-qiskit-terra==0.22.4
-scipy==1.13.1
-networkx==2.8.7
-```
+All evaluation scripts share the lightweight dependency list in `requirements.txt` (`numpy`, `scipy`, `networkx`, `shapely`, `matplotlib`, `qiskit==0.39.5`) — no `qiskit-metal` or `geopandas` required.
 
 ## Configuration
 

@@ -283,14 +283,15 @@ class NonLinearPlace(BasicPlace.BasicPlace):
                     else:
                         optimizer.step()
 
-                    logging.info("optimizer step %.3f ms" % ((time.time() - t3) * 1000))
+                    logging.debug("optimizer step %.3f ms" % ((time.time() - t3) * 1000))
 
                     # nesterov has already computed the objective of the next step
                     if optimizer_name.lower() == "nesterov":
                         cur_metric.objective = optimizer.param_groups[0]["obj_k_1"][0].data.clone()
 
-                    # actually reports the metric before step
-                    logging.info(cur_metric)
+                    # log progress periodically (every 20 iterations, iteration 0, or DEBUG mode)
+                    if iteration == 0 or iteration % 20 == 0 or logging.getLogger().isEnabledFor(logging.DEBUG):
+                        logging.info(cur_metric)
                     # record the best outer cell overflow
                     if best_metric[0] is None or best_metric[0].overflow[-1] > cur_metric.overflow[-1]:
                         best_metric[0] = cur_metric
@@ -299,7 +300,7 @@ class NonLinearPlace(BasicPlace.BasicPlace):
                         else:
                             best_pos[0].data.copy_(self.pos[0].data)
 
-                    logging.info("full step %.3f ms" % ((time.time() - t0) * 1000))
+                    logging.debug("full step %.3f ms" % ((time.time() - t0) * 1000))
 
                 def check_plateau(x, window=10, threshold=0.001):
                     if len(x) < window:
@@ -474,11 +475,10 @@ class NonLinearPlace(BasicPlace.BasicPlace):
 
 
         # Create results directory
-        path = "%s/%s" % (params.result_dir, params.design_name())
-        if not os.path.exists(path):
-            os.system("mkdir -p %s" % (path))
+        path = os.path.join(params.result_dir, params.design_name())
+        os.makedirs(path, exist_ok=True)
 
-
+        gp_hpwl = self.op_collections.hpwl_op(self.pos[0]).item()
 
         # plot global placement solution
         if params.plot_flag:
@@ -489,11 +489,13 @@ class NonLinearPlace(BasicPlace.BasicPlace):
                       cur_pos[0 : placedb.num_movable_nodes],
                       cur_pos[placedb.num_nodes : placedb.num_nodes + placedb.num_movable_nodes],)
         # dump global placement solution
+        gp_out_file = None
         if params.dump_global_place_solution_flag:
             gp_out_file = os.path.join(path, "%s.gp.%s" % (params.design_name(), params.solution_file_suffix()))
             placedb.write(params, gp_out_file)
 
-        ''' legalization '''
+        # legalization
+        lg_hpwl = gp_hpwl
         if params.legalize_flag:
             tt = time.time()
             self.pos[0].data.copy_(self.op_collections.legalize_op(self.pos[0]))
@@ -501,6 +503,7 @@ class NonLinearPlace(BasicPlace.BasicPlace):
             cur_metric = EvalMetrics.EvalMetrics(iteration)
             all_metrics.append(cur_metric)
             cur_metric.evaluate(placedb, {"hpwl": self.op_collections.hpwl_op}, self.pos[0])
+            lg_hpwl = cur_metric.hpwl.item()
             logging.info(cur_metric)
             iteration += 1
 
@@ -512,5 +515,24 @@ class NonLinearPlace(BasicPlace.BasicPlace):
         placedb.apply(params,
                       cur_pos[0 : placedb.num_movable_nodes],
                       cur_pos[placedb.num_nodes : placedb.num_nodes + placedb.num_movable_nodes],)
-        gp_out_file = os.path.join(path, "%s.lg.%s" % (params.design_name(), params.solution_file_suffix()))
-        placedb.write(params, gp_out_file)
+        lg_out_file = os.path.join(path, "%s.lg.%s" % (params.design_name(), params.solution_file_suffix()))
+        placedb.write(params, lg_out_file)
+
+        logging.info(
+            "\n==================== Placement Summary ====================\n"
+            "  Design       : %s\n"
+            "  Device       : %s\n"
+            "  Iterations   : %d\n"
+            "  GP wHPWL     : %.6E\n"
+            "  LG wHPWL     : %.6E\n"
+            "  GP Output    : %s\n"
+            "  LG Output    : %s\n"
+            "===========================================================",
+            params.design_name(),
+            "CUDA" if params.gpu else "CPU",
+            iteration,
+            gp_hpwl,
+            lg_hpwl,
+            gp_out_file or "N/A",
+            lg_out_file,
+        )

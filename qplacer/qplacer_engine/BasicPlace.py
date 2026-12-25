@@ -2,10 +2,7 @@ import os
 import sys
 import time
 import gzip
-if sys.version_info[0] < 3:
-    import cPickle as pickle
-else:
-    import _pickle as pickle
+import pickle
 import re
 import numpy as np
 import logging
@@ -322,18 +319,12 @@ class BasicPlace(nn.Module):
         self.op_collections.legality_check_op = self.build_legality_check(
             params, placedb, self.data_collections, self.device)
         # legalization
-        if len(placedb.regions) > 0:
-            self.op_collections.legalize_op, self.op_collections.individual_legalize_op = self.build_multi_fence_region_legalization(
+        self.op_collections.legalize_op = self.build_qplacer_legalization(
             params, placedb, self.data_collections, self.device)
-        else:
-            self.op_collections.legalize_op = self.build_qplacer_legalization(
-                    params, placedb, self.data_collections, self.device)
         # draw placement
         self.op_collections.draw_place_op = self.build_draw_placement(params, placedb)
-        # flag for rmst_wl_op # can only read once
-        self.read_lut_flag = True
 
-        logging.debug("build BasicPlace ops takes %.2f seconds" %(time.time() - tt))
+        logging.debug("build BasicPlace ops takes %.2f seconds" % (time.time() - tt))
 
 
     def __call__(self, params, placedb):
@@ -420,38 +411,6 @@ class BasicPlace(nn.Module):
             algorithm='node-by-node')
         return pws_op
 
-
-    def build_rmst_wl(self, params, placedb, pin_pos_op, device):
-        """
-        @brief compute rectilinear minimum spanning tree wirelength with flute
-        @param params parameters
-        @param placedb placement database
-        @param pin_pos_op the op to compute pin locations according to cell locations
-        @param device cpu or cuda
-        """
-        # wirelength cost
-        POWVFILE = os.path.abspath(os.path.join(os.path.dirname(__file__),
-                         "../../thirdparty/NCTUgr.ICCAD2012/POWV9.dat"))
-        POSTFILE = os.path.abspath(os.path.join(os.path.dirname(__file__),
-                         "../../thirdparty/NCTUgr.ICCAD2012/POST9.dat"))
-        logging.info("POWVFILE = %s" % (POWVFILE))
-        logging.info("POSTFILE = %s" % (POSTFILE))
-        wirelength_for_pin_op = rmst_wl.RMSTWL(
-            flat_netpin=torch.from_numpy(placedb.flat_net2pin_map).to(device),
-            netpin_start=torch.from_numpy(placedb.flat_net2pin_start_map).to(device),
-            ignore_net_degree=params.ignore_net_degree,
-            POWVFILE=POWVFILE,
-            POSTFILE=POSTFILE)
-
-        # wirelength for position
-        def build_wirelength_op(pos):
-            pin_pos = pin_pos_op(pos)
-            wls = wirelength_for_pin_op(pin_pos.clone().cpu(), self.read_lut_flag)
-            self.read_lut_flag = False
-            return wls
-
-        return build_wirelength_op
-    
 
     def build_legality_check(self, params, placedb, data_collections, device):
         """
@@ -553,192 +512,6 @@ class BasicPlace(nn.Module):
             return pos2
         
         return build_legalization_op
-    
-    
-    
-    def build_multi_fence_region_legalization(self, params, placedb, data_collections, device):
-        legal_ops = [self.build_fence_region_legalization(region_id, params, placedb, data_collections, device) for region_id in range(len(placedb.regions)+1)]
-
-        pos_ml_list = []
-        pos_gl_list = []
-        def build_legalization_op(pos):
-            for i in range(len(placedb.regions)+1):
-                pos, pos_ml, pos_gl = legal_ops[i][0](pos)
-                pos_ml_list.append(pos_ml)
-                pos_gl_list.append(pos_gl)
-            legal = self.op_collections.legality_check_op(pos)
-            if not legal:
-                logging.error("legality check failed in greedy legalization")
-                return pos
-            else:
-                ### start abacus legalizer
-                for i in range(len(placedb.regions)+1):
-                    pos = legal_ops[i][1](pos, pos_ml_list[i], pos_gl_list[i])
-            return pos
-
-        def build_individual_legalization_ops(pos, region_id):
-            pos = legal_ops[region_id][0](pos)[0]
-            return pos
-
-        return build_legalization_op, build_individual_legalization_ops
-
-
-    def build_fence_region_legalization(self, region_id, params, placedb, data_collections, device):
-        ### reconstruct node size
-        ### extract necessary nodes in the electric field and insert virtual macros to replace fence region
-        num_nodes = placedb.num_nodes
-        num_movable_nodes = placedb.num_movable_nodes
-        num_filler_nodes = placedb.num_filler_nodes
-        num_terminals = placedb.num_terminals
-        num_terminal_NIs = placedb.num_terminal_NIs
-        if region_id < len(placedb.regions):
-            fence_region_mask = data_collections.node2fence_region_map[:num_movable_nodes] == region_id
-        else:
-            fence_region_mask = data_collections.node2fence_region_map[:num_movable_nodes] >= len(placedb.regions)
-
-        virtual_macros = data_collections.virtual_macro_fence_region[region_id]
-        virtual_macros_center_x = (virtual_macros[:,2] + virtual_macros[:,0]) / 2
-        virtual_macros_center_y = (virtual_macros[:,3] + virtual_macros[:,1]) / 2
-        virtual_macros_size_x = (virtual_macros[:,2]-virtual_macros[:,0]).clamp(min=30)
-
-        virtual_macros_size_y = (virtual_macros[:,3]-virtual_macros[:,1]).clamp(min=30)
-        virtual_macros[:, 0] = virtual_macros_center_x - virtual_macros_size_x / 2
-        virtual_macros[:, 1] = virtual_macros_center_y - virtual_macros_size_y / 2
-        virtual_macros_pos = virtual_macros[:,0:2].t().contiguous()
-
-        ### node size
-        node_size_x, node_size_y = data_collections.node_size_x, data_collections.node_size_y
-        filler_beg, filler_end = placedb.filler_start_map[region_id:region_id+2]
-        node_size_x = torch.cat([node_size_x[:num_movable_nodes][fence_region_mask], ## movable
-                                node_size_x[num_movable_nodes:num_movable_nodes+num_terminals], ## terminals
-                                virtual_macros_size_x, ## virtual macros
-                                node_size_x[num_movable_nodes + num_terminals:num_movable_nodes + num_terminals + num_terminal_NIs], ## terminal NIs
-                                node_size_x[num_nodes-num_filler_nodes + filler_beg:num_nodes-num_filler_nodes + filler_end] ## fillers
-                                ], 0)
-        node_size_y = torch.cat([node_size_y[:num_movable_nodes][fence_region_mask], ## movable
-                                node_size_y[num_movable_nodes:num_movable_nodes + num_terminals], ## terminals
-                                virtual_macros_size_y, ## virtual macros
-                                node_size_y[num_movable_nodes + num_terminals:num_movable_nodes + num_terminals + num_terminal_NIs], ## terminal NIs
-                                node_size_y[num_nodes - num_filler_nodes + filler_beg:num_nodes - num_filler_nodes + filler_end] ## fillers
-                                ], 0)
-
-        ### num pins in nodes
-        ### 0 for virtual macros and fillers
-        num_pins_in_nodes = data_collections.num_pins_in_nodes
-        num_pins_in_nodes = torch.cat([num_pins_in_nodes[:num_movable_nodes][fence_region_mask], ## movable
-                                       num_pins_in_nodes[num_movable_nodes:num_movable_nodes + num_terminals], ## terminals
-                                       torch.zeros(virtual_macros_size_x.size(0), dtype=num_pins_in_nodes.dtype, device=device), ## virtual macros
-                                       num_pins_in_nodes[num_movable_nodes + num_terminals:num_movable_nodes + num_terminals + num_terminal_NIs], ## terminal NIs
-                                       num_pins_in_nodes[num_nodes - num_filler_nodes + filler_beg:num_nodes - num_filler_nodes + filler_end] ## fillers
-                                       ], 0)
-        ## num movable nodes and num filler nodes
-        num_movable_nodes_fence_region = fence_region_mask.long().sum().item()
-        num_filler_nodes_fence_region = filler_end - filler_beg
-        num_terminals_fence_region = num_terminals + virtual_macros_size_x.size(0)
-        assert node_size_x.size(0) == node_size_y.size(0) == num_movable_nodes_fence_region + num_terminals_fence_region + num_terminal_NIs + num_filler_nodes_fence_region
-
-        ### flat region boxes
-        flat_region_boxes = torch.tensor([], device=node_size_x.device, dtype=data_collections.flat_region_boxes.dtype)
-        ### flat region boxes start
-        flat_region_boxes_start = torch.tensor([0], device=node_size_x.device, dtype=data_collections.flat_region_boxes_start.dtype)
-        ### node2fence region map: movable + terminal
-        node2fence_region_map = torch.zeros(num_movable_nodes_fence_region + num_terminals_fence_region, dtype=data_collections.node2fence_region_map.dtype, device=node_size_x.device).fill_(data_collections.node2fence_region_map.max().item())
-
-        ml = qubit_legalize.QubitLegalize(
-            node_size_x=node_size_x,
-            node_size_y=node_size_y,
-            node_weights=num_pins_in_nodes,
-            flat_region_boxes=flat_region_boxes,
-            flat_region_boxes_start=flat_region_boxes_start,
-            node2fence_region_map=node2fence_region_map,
-            xl=placedb.xl,
-            yl=placedb.yl,
-            xh=placedb.xh,
-            yh=placedb.yh,
-            site_width=placedb.site_width,
-            row_height=placedb.row_height,
-            num_bins_x=params.num_bins_x,
-            num_bins_y=params.num_bins_y,
-            num_movable_nodes=num_movable_nodes_fence_region,
-            num_terminal_NIs=placedb.num_terminal_NIs,
-            num_filler_nodes=num_filler_nodes_fence_region)
-
-        gl = linear_coupler_legalize.GreedyLegalize(
-            node_size_x=node_size_x,
-            node_size_y=node_size_y,
-            node_weights=num_pins_in_nodes,
-            flat_region_boxes=flat_region_boxes,
-            flat_region_boxes_start=flat_region_boxes_start,
-            node2fence_region_map=node2fence_region_map,
-            xl=placedb.xl,
-            yl=placedb.yl,
-            xh=placedb.xh,
-            yh=placedb.yh,
-            site_width=placedb.site_width,
-            row_height=placedb.row_height,
-            num_bins_x=1,
-            num_bins_y=64,
-            #num_bins_x=64, num_bins_y=64,
-            num_movable_nodes=num_movable_nodes_fence_region,
-            num_terminal_NIs=placedb.num_terminal_NIs,
-            num_filler_nodes=num_filler_nodes_fence_region,
-            node_in_group=placedb.node_in_group,
-            )
-        # for standard cell legalization
-        al = abacus_legalize.AbacusLegalize(
-            node_size_x=node_size_x,
-            node_size_y=node_size_y,
-            node_weights=num_pins_in_nodes,
-            flat_region_boxes=flat_region_boxes,
-            flat_region_boxes_start=flat_region_boxes_start,
-            node2fence_region_map=node2fence_region_map,
-            xl=placedb.xl,
-            yl=placedb.yl,
-            xh=placedb.xh,
-            yh=placedb.yh,
-            site_width=placedb.site_width,
-            row_height=placedb.row_height,
-            num_bins_x=1,
-            num_bins_y=64,
-            num_movable_nodes=num_movable_nodes_fence_region,
-            num_terminal_NIs=placedb.num_terminal_NIs,
-            num_filler_nodes=num_filler_nodes_fence_region)
-
-        def build_greedy_legalization_op(pos):
-            ### reconstruct pos for fence region
-            pos_total = pos.data.clone()
-            pos = pos.view(2, -1)
-            pos = torch.cat([pos[:, :num_movable_nodes][:, fence_region_mask], ## movable
-                            pos[:, num_movable_nodes : num_movable_nodes + num_terminals], ## terminals
-                            virtual_macros_pos, ## virtual macros
-                            pos[:, num_movable_nodes + num_terminals:num_movable_nodes + num_terminals + num_terminal_NIs], ## terminal NIs
-                            pos[:, num_nodes - num_filler_nodes + filler_beg : num_nodes - num_filler_nodes + filler_end] ## fillers
-                            ], 1).view(-1).contiguous()
-            assert pos.size(0) == 2 * node_size_x.size(0)
-
-            logging.info("Start legalization")
-            pos1 = ml(pos, pos)
-            result = gl(pos1, pos1)
-            ## commit legal solution for movable cells in fence region
-            pos_total = pos_total.view(2, -1)
-            result = result.view(2, -1)
-            pos_total[0, :num_movable_nodes].masked_scatter_(fence_region_mask, result[0, :num_movable_nodes_fence_region])
-            pos_total[1, :num_movable_nodes].masked_scatter_(fence_region_mask, result[1, :num_movable_nodes_fence_region])
-            pos_total = pos_total.view(-1).contiguous()
-            result = result.view(-1).contiguous()
-            return pos_total, pos1, result
-
-        def build_abacus_legalization_op(pos_total, pos_ref, pos):
-            result = al(pos_ref, pos)
-            ### commit abacus results to pos_total
-            pos_total = pos_total.view(2, -1)
-            result = result.view(2, -1)
-            pos_total[0, :num_movable_nodes].masked_scatter_(fence_region_mask, result[0, :num_movable_nodes_fence_region])
-            pos_total[1, :num_movable_nodes].masked_scatter_(fence_region_mask, result[1, :num_movable_nodes_fence_region])
-            pos_total = pos_total.view(-1).contiguous()
-            return pos_total
-
-        return build_greedy_legalization_op, build_abacus_legalization_op
 
 
     def build_draw_placement(self, params, placedb):
@@ -774,7 +547,7 @@ class BasicPlace(nn.Module):
         tt = time.time()
         path = "%s/%s" % (params.result_dir, params.design_name())
         figname = "%s/plot/iter%s.png" % (path, '{:04}'.format(iteration))
-        os.system("mkdir -p %s" % (os.path.dirname(figname)))
+        os.makedirs(os.path.dirname(figname), exist_ok=True)
         if isinstance(pos, np.ndarray):
             pos = torch.from_numpy(pos)
         self.op_collections.draw_place_op(pos, figname)
@@ -792,7 +565,7 @@ class BasicPlace(nn.Module):
         tt = time.time()
         path = "%s/%s" % (params.result_dir, params.design_name())
         figname = "%s/plot/iter_%s.png" % (path, name)
-        os.system("mkdir -p %s" % (os.path.dirname(figname)))
+        os.makedirs(os.path.dirname(figname), exist_ok=True)
         if isinstance(pos, np.ndarray):
             pos = torch.from_numpy(pos)
         self.op_collections.draw_place_op(pos, figname)

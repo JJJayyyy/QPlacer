@@ -1,6 +1,4 @@
-import sys
-import os
-import time
+import logging
 import math
 import cairocffi as cairo
 import numpy as np
@@ -66,7 +64,6 @@ class PlaceDrawer(object):
         pin_offset_y = np.array(pin_offset_y)
         pin2node_map = np.array(pin2node_map)
         try:
-            tt = time.time()
             if xh - xl < yh - yl:
                 height = 800 
                 width = round(height * (xh - xl) / (yh - yl))
@@ -262,11 +259,8 @@ class PlaceDrawer(object):
                 ctx.show_text('{:04}'.format(iteration))
 
             surface.write_to_png(filename)  # Output to PNG
-            print("[I] plotting to %s takes %.3f seconds" %
-                  (filename, time.time() - tt))
         except Exception as e:
-            print("[E] failed to plot")
-            print(str(e))
+            logging.error("failed to plot %s: %s", filename, e)
             return 0
 
         return 1

@@ -1,8 +1,4 @@
-from qiskit.converters import circuit_to_dag, dag_to_circuit
-from qiskit.transpiler import CouplingMap
-from qiskit.compiler import transpile
 from .models import IR, Inst
-import networkx as nx
 import numpy as np
 import math
 
