@@ -5,6 +5,7 @@ import logging
 import matplotlib
 matplotlib.use('Agg')
 import numpy as np
+import torch
 
 root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if root_dir not in sys.path:
@@ -26,8 +27,13 @@ def place(params):
     Args:
         - params (Params): Placement parameters
     """
-    assert (not params.gpu) or configure.compile_configurations["CUDA_FOUND"] == 'TRUE', \
-            "CANNOT enable GPU without CUDA compiled"
+    cuda_compiled = configure.compile_configurations["CUDA_FOUND"] == 'TRUE'
+    if params.gpu and (not cuda_compiled or not torch.cuda.is_available()):
+        logging.warning(
+            "GPU requested (gpu=1), but CUDA is %s. Falling back to CPU mode.",
+            "not compiled" if not cuda_compiled else "not available on this machine",
+        )
+        params.gpu = 0
     np.random.seed(params.random_seed)
 
     tt = time.time()
@@ -50,17 +56,25 @@ if __name__ == "__main__":
                         stream=sys.stdout)
     params = Params()
     params.printWelcome()
-    if len(sys.argv) == 1 or '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:
+
+    args = sys.argv[1:]
+    force_cpu = False
+    if '--cpu' in args:
+        force_cpu = True
+        args = [a for a in args if a != '--cpu']
+
+    if len(args) == 0 or '-h' in args or '--help' in args:
         params.printHelp()
         exit()
-    elif len(sys.argv) != 2:
+    elif len(args) != 1:
         logging.error("Input parameters is required in json format")
         params.printHelp()
         exit()
 
-    params.load(sys.argv[1])
+    params.load(args[0])
+    if force_cpu:
+        params.gpu = 0
     os.environ["OMP_NUM_THREADS"] = "%d" % (params.num_threads)
-    
+
     tt = time.time()
     place(params)
-    

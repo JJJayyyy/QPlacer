@@ -1,0 +1,18 @@
+compile_configurations = {
+        "CMAKE_CXX_COMPILER" : "@CMAKE_CXX_COMPILER@",
+        "CMAKE_CC_COMPILER" : "@CMAKE_C_COMPILER@",
+        "CMAKE_BUILD_TYPE" : "@CMAKE_BUILD_TYPE@",
+        "CMAKE_CXX_ABI" : "@CMAKE_CXX_ABI@",
+        "CMAKE_CXX_STANDARD" : "@CMAKE_CXX_STANDARD@",
+        "PYTHON" : "@Python_EXECUTABLE@",
+        "Boost_DIR" : "@Boost_DIR@",
+        "Boost_INCLUDE_DIRS" : "@Boost_INCLUDE_DIRS@",
+        "ZLIB_INCLUDE_DIRS" : "@ZLIB_INCLUDE_DIRS@",
+        "ZLIB_LIBRARIES" : "@ZLIB_LIBRARIES@",
+        "CUDA_FOUND" : "@QPLACER_CUDA_FOUND_STR@",
+        "CUDA_TOOLKIT_ROOT_DIR" : "@CUDA_TOOLKIT_ROOT_DIR@",
+        "CMAKE_CUDA_FLAGS" : "@CMAKE_CUDA_FLAGS@",
+        "CAIRO_FOUND" : "@QPLACER_CAIRO_FOUND_STR@",
+        "CAIRO_INCLUDE_DIRS" : "@CAIRO_INCLUDE_DIRS@",
+        "CAIRO_LIBRARIES" : "@CAIRO_LIBRARIES@",
+        }

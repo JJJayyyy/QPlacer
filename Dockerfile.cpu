@@ -1,0 +1,49 @@
+# Multi-arch CPU image for macOS (Apple Silicon arm64 / Intel amd64) and CPU-only Linux
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV QISKIT_METAL_HEADLESS=1
+ENV QT_QPA_PLATFORM=offscreen
+
+# Install system build and runtime dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        cmake \
+        bison \
+        flex \
+        libfl-dev \
+        git \
+        curl \
+        ca-certificates \
+        pkg-config \
+        zlib1g-dev \
+        libcairo2-dev \
+        libboost-all-dev \
+        libkrb5-dev \
+        libgl1 \
+        libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Miniforge3 natively for the container architecture (aarch64 or x86_64)
+RUN ARCH=$(uname -m) \
+    && curl -fsSL "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-${ARCH}.sh" -o /tmp/miniforge.sh \
+    && bash /tmp/miniforge.sh -b -p /opt/conda \
+    && rm -f /tmp/miniforge.sh \
+    && /opt/conda/bin/conda init bash
+
+# pyside2, geopandas/fiona, and qutip are installed via conda-forge to provide
+# prebuilt binaries on both linux/arm64 (Apple Silicon) and linux/amd64
+RUN /opt/conda/bin/conda create -y --name qplacer_env \
+        python=3.9 pip pyside2 "geopandas=0.14.4" "shapely<2" qutip -c conda-forge \
+    && /opt/conda/bin/conda clean -afy
+
+ENV CONDA_DEFAULT_ENV=qplacer_env
+ENV PATH=/opt/conda/envs/qplacer_env/bin:/opt/conda/bin:$PATH
+
+# Install CPU PyTorch and Python dependencies
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir torch==2.2.2 \
+    && pip install --no-cache-dir -r /tmp/requirements.txt \
+    && rm -f /tmp/requirements.txt
+
+WORKDIR /Qplacer

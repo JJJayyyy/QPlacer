@@ -4,7 +4,11 @@
 /// As torch may change the header inclusion conventions, it is better to manage
 /// it in a consistent way.
 #if TORCH_VERSION_MAJOR >= 1
+// Avoid collision between Limbo's assert_msg macro and PyTorch 2.x interned_strings.h
+#pragma push_macro("assert_msg")
+#undef assert_msg
 #include <torch/extension.h>
+#pragma pop_macro("assert_msg")
 
 #if TORCH_VERSION_MAJOR == 1 && TORCH_VERSION_MINOR < 3
 

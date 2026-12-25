@@ -62,70 +62,60 @@ This project is best built using a [Docker](https://hub.docker.com) container to
       git submodule update
       ```
 
-4. **Build the Docker Image:** Use the following command to build the Docker image, you can replace `jz420` with your name:
+4. **Build the Docker Image:** Choose the Dockerfile matching your environment:
 
-   ```bash
-   docker build . --file Dockerfile --tag jz420/qplacer:cuda
-   ```
+   - **Linux Server with NVIDIA GPU (CUDA 11.8):**
+     ```bash
+     docker build . --file Dockerfile --tag qplacer:cuda
+     ```
 
-5. **Launching the Container:** Depending on your setup (with or without GPU), use following command to start the Docker container and enter its bash environment.
+   - **macOS (Apple Silicon M1–M4 / Intel) or CPU-only Linux:**
+     ```bash
+     docker build . --file Dockerfile.cpu --tag qplacer:cpu
+     ```
+
+5. **Launching the Container:** Start the Docker container and enter its bash environment (the `qplacer_env` conda environment and Python dependencies are pre-installed):
 
    - **With GPU on Linux:**
      ```bash
-     docker run --gpus 1 --name qplacer_container -it -v $(pwd):/Qplacer -w /Qplacer jz420/qplacer:cuda bash
+     docker run --gpus 1 --name qplacer_container -it -v $(pwd):/Qplacer -w /Qplacer qplacer:cuda bash
      ```
-        remove option `--gpus 1` to disable GPU.
 
-6. **Setup Environment:** 
-To set up the necessary environment and install the required packages:
+   - **On macOS or CPU-only Linux:**
+     ```bash
+     docker run --name qplacer_container -it -v $(pwd):/Qplacer -w /Qplacer qplacer:cpu bash
+     ```
 
-   Activate the `qplacer_env` environment:
-   ```bash
-   conda activate qplacer_env
-   ```
-
-   Install all the dependencies listed in the `requirements.txt` file:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-7. **Build:** 
-Navigate to the `qplacer` directory to start the build process. Execute the `compile.sh` script:
-    ```
+6. **Build:**
+   Navigate to the `qplacer` directory and run `compile.sh` (automatically detects CPU cores, PyTorch ABI, and CUDA availability):
+    ```bash
+    cd qplacer
     ./compile.sh
     ```
-    Where `build` is the directory where to compile the code, and `qplacer/operators` is the directory where to install operators.
+    Where `build` is the directory used to compile the code, and `qplacer/operators` is where compiled operators are installed.
 
-    - **Conditional Build Option:** If all submodules have been cloned, there is a option to use the latest operators from `DreamPlace` by executing the following command:
+    - **Useful build flags:**
+      - `./compile.sh --clean`: clean `build/` before rebuilding (recommended when switching between machines or CPU/GPU containers).
+      - `./compile.sh --cpu` / `./compile.sh --cuda`: explicitly force a CPU-only or CUDA build.
+      - `./compile.sh OFF`: build against the upstream `thirdparty/DREAMPlace` submodule instead of the bundled backup operators (may require full recursive submodule clone and could have compatibility differences).
 
-        ```bash
-        ./compile.sh OFF
-        ```
+    `build` directory can be removed after installation if you do not need incremental compilation later. To clean, go to the root directory:
 
-    ***Warning:*** *Using the latest operators may lead to compatibility issues if there are changes that are not compatible with the current state of `Qplacer`*.
-
-    `build` directory can be removed after installation if you do not need incremental compilation later. To clean, go to the root directory.
-
+    ```bash
+    rm -rf build
     ```
-    rm -r build
-    ```
-    
-
-
-
 
 ## Get Benchmarks
 
-To get quantum topology benchmarks, please refer the `qplacer/qplacer_example.ipynb`. The benchmark files and placement configuration files will be saved in directory `qplacer/benchmark` and `qplacer/test`, respectively
-
+To get quantum topology benchmarks, please refer to `qplacer/qplacer_example.ipynb` (or run `python qplacer_bm/benchmark_generation.py --benchmark qplacer_bm/benchmark_params.json --topology grid-25 --suffix wp_wf`). The benchmark files and placement configuration files will be saved in `qplacer/benchmarks` and `qplacer/test`, respectively.
 
 ## Run Placer
 
 Before running, make sure the **benchmarks** have been created and the python dependency packages/operators have been installed/built successfully.
 
-Navigate to directory `qplacer` and run `qplacer_engine/Placer.py` with `json` configuration file for full placement.
+Navigate to directory `qplacer` and run `qplacer_engine/Placer.py` with a `json` configuration file for full placement (add `--cpu` to force CPU mode even if `"gpu": 1` is set in the JSON):
 
-```
+```bash
 python qplacer_engine/Placer.py test/grid-25/wp_wf/grid-25_wp_wf.json
 ```
 
@@ -144,7 +134,7 @@ Post-placement analysis tools for device characterization and circuit simulation
 
 
 ## Contact
-Junyao Zhang [Email](mailto:jz420@duke.edu), [Github issue](https://github.com/JJJayyyy/Qplacer/issues)
+Please reach out via [GitHub Issues](https://github.com/JJJayyyy/Qplacer/issues).
 
 
 ## Citation
