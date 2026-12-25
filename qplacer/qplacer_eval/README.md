@@ -68,11 +68,15 @@ All evaluation scripts share the lightweight dependency list in `requirements.tx
 
 ## Example: Grid-25 Topology
 
-An evaluation example using **grid-25** (5×5 grid topology) is provided in:
-- Benchmarks: `../benchmarks/Qplace_benchmark/grid-25_*/`
-- Results: `../results/grid-25/`
+A compact evaluation example for **grid-25** (5×5 grid topology) is bundled in `../results/grid-25/` with only 5 files:
+- `grid-25.lef` — shared LEF macro definitions
+- `metadata.json` — connectivity graph, qubit/coupler frequencies, and design parameters
+- `wp_wf_03.lg.def` — QPlacer frequency-aware placement
+- `classical.lg.def` — Traditional wirelength-driven placement
+- `default.lg.def` — Human-designed placement
 
-Three placement strategies are compared:
-- **`wp_wf_03`**: QPlacer frequency-aware placement
-- **`classical`**: Traditional wirelength-based placement
-- **`default`**: Human-designed placement
+Run from the `qplacer/` directory:
+```bash
+python qplacer_eval/device_characterization.py
+python qplacer_eval/circuit_simulation.py
+```

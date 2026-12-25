@@ -1,9 +1,12 @@
 import argparse
+import json
 import os
 import pickle
 import sys
 import warnings
 from collections import defaultdict
+
+import networkx as nx
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from qplacer_bm.collision_check import FreqCollisionChecker
@@ -26,18 +29,69 @@ def _find_file(candidates):
     return None
 
 
-def load_testcase(topology, results_dir="results", suffix='wp_wf', test_dir="test", prefer_fresh=False):
-    """Load placement outputs and metadata from either bundled or freshly generated layouts.
+def _load_compact_testcase(compact_dir, suffix):
+    """Load from compact layout: results/<topology>/{metadata.json, <topology>.lef, <suffix>.lg.def}."""
+    meta_path = os.path.join(compact_dir, "metadata.json")
+    lg_def_path = os.path.join(compact_dir, f"{suffix}.lg.def")
+    if not (os.path.isfile(meta_path) and os.path.isfile(lg_def_path)):
+        return None
 
-    Supports both:
-      1. Bundled layout: results/<topology>/<topology>_<suffix>/{.gp.def,.lg.def,_params.pkl,_db.pkl}
-      2. Fresh Placer output: results/<topology>_<suffix>/{.gp.def,.lg.def}
-         paired with test/<topology>/<suffix>/{_params.pkl,_db.pkl}
+    with open(meta_path, "r") as f:
+        meta = json.load(f)
+
+    p_cfg = meta["params"]
+    params = qplacement_param.QplacementParam(
+        substrate_area=tuple(p_cfg["substrate_area"]),
+        topology=meta["topology"],
+        scale_factor=p_cfg["scale_factor"],
+        q_freq_range=tuple(p_cfg["q_freq_range"]),
+        q_th=p_cfg["q_th"],
+        res_freq_range=tuple(p_cfg["res_freq_range"]),
+        res_th=p_cfg["res_th"],
+        partition_size=p_cfg["partition_size"],
+        partition=p_cfg["partition"],
+    )
+    params.debugging_dir = "logs"
+    lef_path = os.path.join(compact_dir, meta["lef"])
+    params.file_paths = {"lef": lef_path}
+
+    db = qplacement_database.QplacementDatabase(*params.substrate_area)
+    db.c_graph = nx.Graph()
+    db.c_graph.add_nodes_from(meta["nodes"])
+    db.c_graph.add_edges_from(tuple(e) for e in meta["edges"])
+    db.qubit_to_freq_map = meta["qubit_to_freq_map"]
+    db.edge_to_freq_map = {tuple(k.split(",")): v for k, v in meta["edge_to_freq_map"].items()}
+    db.poly_to_freq_map = meta["poly_to_freq_map"]
+    db.poly_to_edge = {poly: tuple(edge) for poly, edge in meta["poly_to_edge"].items()}
+
+    return {
+        "params": params,
+        "db": db,
+        "lef": lef_path,
+        "def": lg_def_path,
+        "lg_def": lg_def_path,
+    }
+
+
+def load_testcase(topology, results_dir="results", suffix='wp_wf', test_dir="test", prefer_fresh=False):
+    """Load placement outputs and metadata from compact, fresh, or legacy layouts.
+
+    Supports:
+      1. Compact layout: results/<topology>/{metadata.json, <topology>.lef, <suffix>.lg.def}
+      2. Fresh Placer output: results/<topology>_<suffix>/<topology>_<suffix>.lg.def
+         paired with test/<topology>/<suffix>/{_params.pkl, _db.pkl}
+      3. Legacy nested layout: results/<topology>/<topology>_<suffix>/{.lg.def, _params.pkl, _db.pkl}
     """
+    compact_dir = os.path.join(results_dir, topology)
     testcase_name = f"{topology}_{suffix}"
     bundled_dir = os.path.join(results_dir, topology, testcase_name)
     flat_result_dir = os.path.join(results_dir, testcase_name)
     meta_dir = os.path.join(test_dir, topology, suffix)
+
+    if not prefer_fresh:
+        compact = _load_compact_testcase(compact_dir, suffix)
+        if compact is not None:
+            return compact
 
     if prefer_fresh:
         meta_order = (flat_result_dir, meta_dir, bundled_dir)
@@ -46,24 +100,16 @@ def load_testcase(topology, results_dir="results", suffix='wp_wf', test_dir="tes
         meta_order = (bundled_dir, flat_result_dir, meta_dir)
         def_order = (bundled_dir, flat_result_dir)
 
-    search_dirs = [d for d in (bundled_dir, flat_result_dir, meta_dir) if os.path.isdir(d)]
-    if not search_dirs:
-        warnings.warn(
-            f"No results directory found for {testcase_name} (checked {bundled_dir} and {flat_result_dir})",
-            UserWarning,
-        )
-        return None
-
     params_path = _find_file([os.path.join(d, f"{testcase_name}_params.pkl") for d in meta_order])
     db_path = _find_file([os.path.join(d, f"{testcase_name}_db.pkl") for d in meta_order])
     gp_def_path = _find_file([os.path.join(d, f"{testcase_name}.gp.def") for d in def_order])
     lg_def_path = _find_file([os.path.join(d, f"{testcase_name}.lg.def") for d in def_order])
 
-    if not params_path or not db_path:
-        warnings.warn(f"Missing params/db pkl files for {testcase_name}", UserWarning)
-        return None
-    if not lg_def_path:
-        warnings.warn(f"Missing legalized DEF ({testcase_name}.lg.def) for {testcase_name}", UserWarning)
+    if not params_path or not db_path or not lg_def_path:
+        compact = _load_compact_testcase(compact_dir, suffix)
+        if compact is not None:
+            return compact
+        warnings.warn(f"Missing evaluation files for {testcase_name}", UserWarning)
         return None
 
     testcase = defaultdict()

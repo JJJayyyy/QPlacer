@@ -18,7 +18,8 @@ thirdparty/pybind11
 
 # Project-specific
 qplacer/benchmarks/
-qplacer/results/
+qplacer/results/*
+!qplacer/results/grid-25/
 qplacer/test/
 qplacer/logs/
 qplacer/operators/

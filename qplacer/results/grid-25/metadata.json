@@ -1,0 +1,2610 @@
+{
+  "topology": "grid-25",
+  "lef": "grid-25.lef",
+  "params": {
+    "scale_factor": 1000,
+    "q_freq_range": [
+      4.8,
+      5.2
+    ],
+    "res_freq_range": [
+      6,
+      7
+    ],
+    "q_th": 0.1,
+    "res_th": 0.1,
+    "partition": true,
+    "partition_size": 0.3,
+    "substrate_area": [
+      9600,
+      9600
+    ]
+  },
+  "nodes": [
+    "Q0",
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4",
+    "Q5",
+    "Q6",
+    "Q7",
+    "Q8",
+    "Q9",
+    "Q10",
+    "Q11",
+    "Q12",
+    "Q13",
+    "Q14",
+    "Q15",
+    "Q16",
+    "Q17",
+    "Q18",
+    "Q19",
+    "Q20",
+    "Q21",
+    "Q22",
+    "Q23",
+    "Q24"
+  ],
+  "edges": [
+    [
+      "Q0",
+      "Q1"
+    ],
+    [
+      "Q0",
+      "Q5"
+    ],
+    [
+      "Q1",
+      "Q2"
+    ],
+    [
+      "Q1",
+      "Q6"
+    ],
+    [
+      "Q2",
+      "Q3"
+    ],
+    [
+      "Q2",
+      "Q7"
+    ],
+    [
+      "Q3",
+      "Q4"
+    ],
+    [
+      "Q3",
+      "Q8"
+    ],
+    [
+      "Q4",
+      "Q9"
+    ],
+    [
+      "Q5",
+      "Q6"
+    ],
+    [
+      "Q5",
+      "Q10"
+    ],
+    [
+      "Q6",
+      "Q7"
+    ],
+    [
+      "Q6",
+      "Q11"
+    ],
+    [
+      "Q7",
+      "Q8"
+    ],
+    [
+      "Q7",
+      "Q12"
+    ],
+    [
+      "Q8",
+      "Q9"
+    ],
+    [
+      "Q8",
+      "Q13"
+    ],
+    [
+      "Q9",
+      "Q14"
+    ],
+    [
+      "Q10",
+      "Q11"
+    ],
+    [
+      "Q10",
+      "Q15"
+    ],
+    [
+      "Q11",
+      "Q12"
+    ],
+    [
+      "Q11",
+      "Q16"
+    ],
+    [
+      "Q12",
+      "Q13"
+    ],
+    [
+      "Q12",
+      "Q17"
+    ],
+    [
+      "Q13",
+      "Q14"
+    ],
+    [
+      "Q13",
+      "Q18"
+    ],
+    [
+      "Q14",
+      "Q19"
+    ],
+    [
+      "Q15",
+      "Q16"
+    ],
+    [
+      "Q15",
+      "Q20"
+    ],
+    [
+      "Q16",
+      "Q17"
+    ],
+    [
+      "Q16",
+      "Q21"
+    ],
+    [
+      "Q17",
+      "Q18"
+    ],
+    [
+      "Q17",
+      "Q22"
+    ],
+    [
+      "Q18",
+      "Q19"
+    ],
+    [
+      "Q18",
+      "Q23"
+    ],
+    [
+      "Q19",
+      "Q24"
+    ],
+    [
+      "Q20",
+      "Q21"
+    ],
+    [
+      "Q21",
+      "Q22"
+    ],
+    [
+      "Q22",
+      "Q23"
+    ],
+    [
+      "Q23",
+      "Q24"
+    ]
+  ],
+  "qubit_to_freq_map": {
+    "Q0": "4.87Ghz",
+    "Q1": "5.16Ghz",
+    "Q2": "5.02Ghz",
+    "Q3": "4.87Ghz",
+    "Q4": "5.13Ghz",
+    "Q5": "5.05Ghz",
+    "Q6": "4.85Ghz",
+    "Q7": "4.92Ghz",
+    "Q8": "5.19Ghz",
+    "Q9": "4.93Ghz",
+    "Q10": "5.18Ghz",
+    "Q11": "4.99Ghz",
+    "Q12": "5.13Ghz",
+    "Q13": "5.02Ghz",
+    "Q14": "4.82Ghz",
+    "Q15": "5.04Ghz",
+    "Q16": "4.8Ghz",
+    "Q17": "5.17Ghz",
+    "Q18": "4.9Ghz",
+    "Q19": "5.18Ghz",
+    "Q20": "5.2Ghz",
+    "Q21": "4.91Ghz",
+    "Q22": "5.06Ghz",
+    "Q23": "5.17Ghz",
+    "Q24": "4.85Ghz"
+  },
+  "edge_to_freq_map": {
+    "Q0,Q1": "6.45Ghz",
+    "Q1,Q2": "6.32Ghz",
+    "Q2,Q3": "6.93Ghz",
+    "Q3,Q4": "6.44Ghz",
+    "Q0,Q5": "6.53Ghz",
+    "Q1,Q6": "6.57Ghz",
+    "Q5,Q6": "6.69Ghz",
+    "Q2,Q7": "6.68Ghz",
+    "Q6,Q7": "6.69Ghz",
+    "Q3,Q8": "6.01Ghz",
+    "Q7,Q8": "6.59Ghz",
+    "Q4,Q9": "6.47Ghz",
+    "Q8,Q9": "6.34Ghz",
+    "Q5,Q10": "6.88Ghz",
+    "Q6,Q11": "6.82Ghz",
+    "Q10,Q11": "6.43Ghz",
+    "Q7,Q12": "6.32Ghz",
+    "Q11,Q12": "6.76Ghz",
+    "Q8,Q13": "6.03Ghz",
+    "Q12,Q13": "6.8Ghz",
+    "Q9,Q14": "6.66Ghz",
+    "Q13,Q14": "6.18Ghz",
+    "Q10,Q15": "6.19Ghz",
+    "Q11,Q16": "6.42Ghz",
+    "Q15,Q16": "6.55Ghz",
+    "Q12,Q17": "6.71Ghz",
+    "Q16,Q17": "6.54Ghz",
+    "Q13,Q18": "6.99Ghz",
+    "Q17,Q18": "6.08Ghz",
+    "Q14,Q19": "6.15Ghz",
+    "Q18,Q19": "6.50Ghz",
+    "Q15,Q20": "6.78Ghz",
+    "Q16,Q21": "6.21Ghz",
+    "Q20,Q21": "6.59Ghz",
+    "Q17,Q22": "6.34Ghz",
+    "Q21,Q22": "6.23Ghz",
+    "Q18,Q23": "6.05Ghz",
+    "Q22,Q23": "6.77Ghz",
+    "Q19,Q24": "6.2Ghz",
+    "Q23,Q24": "6.37Ghz"
+  },
+  "poly_to_freq_map": {
+    "poly_aaa": "6.45Ghz",
+    "poly_aab": "6.45Ghz",
+    "poly_aac": "6.45Ghz",
+    "poly_aad": "6.45Ghz",
+    "poly_aae": "6.45Ghz",
+    "poly_aaf": "6.45Ghz",
+    "poly_aag": "6.45Ghz",
+    "poly_aah": "6.45Ghz",
+    "poly_aai": "6.45Ghz",
+    "poly_aaj": "6.45Ghz",
+    "poly_aak": "6.45Ghz",
+    "poly_aal": "6.45Ghz",
+    "poly_aam": "6.53Ghz",
+    "poly_aan": "6.53Ghz",
+    "poly_aao": "6.53Ghz",
+    "poly_aap": "6.53Ghz",
+    "poly_aaq": "6.53Ghz",
+    "poly_aar": "6.53Ghz",
+    "poly_aas": "6.53Ghz",
+    "poly_aat": "6.53Ghz",
+    "poly_aau": "6.53Ghz",
+    "poly_aav": "6.53Ghz",
+    "poly_aaw": "6.53Ghz",
+    "poly_aax": "6.53Ghz",
+    "poly_aay": "6.32Ghz",
+    "poly_aaz": "6.32Ghz",
+    "poly_aa0": "6.32Ghz",
+    "poly_aa1": "6.32Ghz",
+    "poly_aa2": "6.32Ghz",
+    "poly_aa3": "6.32Ghz",
+    "poly_aa4": "6.32Ghz",
+    "poly_aa5": "6.32Ghz",
+    "poly_aa6": "6.32Ghz",
+    "poly_aa7": "6.32Ghz",
+    "poly_aa8": "6.32Ghz",
+    "poly_aa9": "6.32Ghz",
+    "poly_aba": "6.57Ghz",
+    "poly_abb": "6.57Ghz",
+    "poly_abc": "6.57Ghz",
+    "poly_abd": "6.57Ghz",
+    "poly_abe": "6.57Ghz",
+    "poly_abf": "6.57Ghz",
+    "poly_abg": "6.57Ghz",
+    "poly_abh": "6.57Ghz",
+    "poly_abi": "6.57Ghz",
+    "poly_abj": "6.57Ghz",
+    "poly_abk": "6.57Ghz",
+    "poly_abl": "6.93Ghz",
+    "poly_abm": "6.93Ghz",
+    "poly_abn": "6.93Ghz",
+    "poly_abo": "6.93Ghz",
+    "poly_abp": "6.93Ghz",
+    "poly_abq": "6.93Ghz",
+    "poly_abr": "6.93Ghz",
+    "poly_abs": "6.93Ghz",
+    "poly_abt": "6.93Ghz",
+    "poly_abu": "6.93Ghz",
+    "poly_abv": "6.93Ghz",
+    "poly_abw": "6.68Ghz",
+    "poly_abx": "6.68Ghz",
+    "poly_aby": "6.68Ghz",
+    "poly_abz": "6.68Ghz",
+    "poly_ab0": "6.68Ghz",
+    "poly_ab1": "6.68Ghz",
+    "poly_ab2": "6.68Ghz",
+    "poly_ab3": "6.68Ghz",
+    "poly_ab4": "6.68Ghz",
+    "poly_ab5": "6.68Ghz",
+    "poly_ab6": "6.68Ghz",
+    "poly_ab7": "6.44Ghz",
+    "poly_ab8": "6.44Ghz",
+    "poly_ab9": "6.44Ghz",
+    "poly_aca": "6.44Ghz",
+    "poly_acb": "6.44Ghz",
+    "poly_acc": "6.44Ghz",
+    "poly_acd": "6.44Ghz",
+    "poly_ace": "6.44Ghz",
+    "poly_acf": "6.44Ghz",
+    "poly_acg": "6.44Ghz",
+    "poly_ach": "6.44Ghz",
+    "poly_aci": "6.44Ghz",
+    "poly_acj": "6.01Ghz",
+    "poly_ack": "6.01Ghz",
+    "poly_acl": "6.01Ghz",
+    "poly_acm": "6.01Ghz",
+    "poly_acn": "6.01Ghz",
+    "poly_aco": "6.01Ghz",
+    "poly_acp": "6.01Ghz",
+    "poly_acq": "6.01Ghz",
+    "poly_acr": "6.01Ghz",
+    "poly_acs": "6.01Ghz",
+    "poly_act": "6.01Ghz",
+    "poly_acu": "6.01Ghz",
+    "poly_acv": "6.01Ghz",
+    "poly_acw": "6.47Ghz",
+    "poly_acx": "6.47Ghz",
+    "poly_acy": "6.47Ghz",
+    "poly_acz": "6.47Ghz",
+    "poly_ac0": "6.47Ghz",
+    "poly_ac1": "6.47Ghz",
+    "poly_ac2": "6.47Ghz",
+    "poly_ac3": "6.47Ghz",
+    "poly_ac4": "6.47Ghz",
+    "poly_ac5": "6.47Ghz",
+    "poly_ac6": "6.47Ghz",
+    "poly_ac7": "6.47Ghz",
+    "poly_ac8": "6.69Ghz",
+    "poly_ac9": "6.69Ghz",
+    "poly_ada": "6.69Ghz",
+    "poly_adb": "6.69Ghz",
+    "poly_adc": "6.69Ghz",
+    "poly_add": "6.69Ghz",
+    "poly_ade": "6.69Ghz",
+    "poly_adf": "6.69Ghz",
+    "poly_adg": "6.69Ghz",
+    "poly_adh": "6.69Ghz",
+    "poly_adi": "6.69Ghz",
+    "poly_adj": "6.88Ghz",
+    "poly_adk": "6.88Ghz",
+    "poly_adl": "6.88Ghz",
+    "poly_adm": "6.88Ghz",
+    "poly_adn": "6.88Ghz",
+    "poly_ado": "6.88Ghz",
+    "poly_adp": "6.88Ghz",
+    "poly_adq": "6.88Ghz",
+    "poly_adr": "6.88Ghz",
+    "poly_ads": "6.88Ghz",
+    "poly_adt": "6.88Ghz",
+    "poly_adu": "6.69Ghz",
+    "poly_adv": "6.69Ghz",
+    "poly_adw": "6.69Ghz",
+    "poly_adx": "6.69Ghz",
+    "poly_ady": "6.69Ghz",
+    "poly_adz": "6.69Ghz",
+    "poly_ad0": "6.69Ghz",
+    "poly_ad1": "6.69Ghz",
+    "poly_ad2": "6.69Ghz",
+    "poly_ad3": "6.69Ghz",
+    "poly_ad4": "6.69Ghz",
+    "poly_ad5": "6.82Ghz",
+    "poly_ad6": "6.82Ghz",
+    "poly_ad7": "6.82Ghz",
+    "poly_ad8": "6.82Ghz",
+    "poly_ad9": "6.82Ghz",
+    "poly_aea": "6.82Ghz",
+    "poly_aeb": "6.82Ghz",
+    "poly_aec": "6.82Ghz",
+    "poly_aed": "6.82Ghz",
+    "poly_aee": "6.82Ghz",
+    "poly_aef": "6.82Ghz",
+    "poly_aeg": "6.59Ghz",
+    "poly_aeh": "6.59Ghz",
+    "poly_aei": "6.59Ghz",
+    "poly_aej": "6.59Ghz",
+    "poly_aek": "6.59Ghz",
+    "poly_ael": "6.59Ghz",
+    "poly_aem": "6.59Ghz",
+    "poly_aen": "6.59Ghz",
+    "poly_aeo": "6.59Ghz",
+    "poly_aep": "6.59Ghz",
+    "poly_aeq": "6.59Ghz",
+    "poly_aer": "6.32Ghz",
+    "poly_aes": "6.32Ghz",
+    "poly_aet": "6.32Ghz",
+    "poly_aeu": "6.32Ghz",
+    "poly_aev": "6.32Ghz",
+    "poly_aew": "6.32Ghz",
+    "poly_aex": "6.32Ghz",
+    "poly_aey": "6.32Ghz",
+    "poly_aez": "6.32Ghz",
+    "poly_ae0": "6.32Ghz",
+    "poly_ae1": "6.32Ghz",
+    "poly_ae2": "6.32Ghz",
+    "poly_ae3": "6.34Ghz",
+    "poly_ae4": "6.34Ghz",
+    "poly_ae5": "6.34Ghz",
+    "poly_ae6": "6.34Ghz",
+    "poly_ae7": "6.34Ghz",
+    "poly_ae8": "6.34Ghz",
+    "poly_ae9": "6.34Ghz",
+    "poly_afa": "6.34Ghz",
+    "poly_afb": "6.34Ghz",
+    "poly_afc": "6.34Ghz",
+    "poly_afd": "6.34Ghz",
+    "poly_afe": "6.34Ghz",
+    "poly_aff": "6.03Ghz",
+    "poly_afg": "6.03Ghz",
+    "poly_afh": "6.03Ghz",
+    "poly_afi": "6.03Ghz",
+    "poly_afj": "6.03Ghz",
+    "poly_afk": "6.03Ghz",
+    "poly_afl": "6.03Ghz",
+    "poly_afm": "6.03Ghz",
+    "poly_afn": "6.03Ghz",
+    "poly_afo": "6.03Ghz",
+    "poly_afp": "6.03Ghz",
+    "poly_afq": "6.03Ghz",
+    "poly_afr": "6.66Ghz",
+    "poly_afs": "6.66Ghz",
+    "poly_aft": "6.66Ghz",
+    "poly_afu": "6.66Ghz",
+    "poly_afv": "6.66Ghz",
+    "poly_afw": "6.66Ghz",
+    "poly_afx": "6.66Ghz",
+    "poly_afy": "6.66Ghz",
+    "poly_afz": "6.66Ghz",
+    "poly_af0": "6.66Ghz",
+    "poly_af1": "6.66Ghz",
+    "poly_af2": "6.43Ghz",
+    "poly_af3": "6.43Ghz",
+    "poly_af4": "6.43Ghz",
+    "poly_af5": "6.43Ghz",
+    "poly_af6": "6.43Ghz",
+    "poly_af7": "6.43Ghz",
+    "poly_af8": "6.43Ghz",
+    "poly_af9": "6.43Ghz",
+    "poly_aga": "6.43Ghz",
+    "poly_agb": "6.43Ghz",
+    "poly_agc": "6.43Ghz",
+    "poly_agd": "6.43Ghz",
+    "poly_age": "6.19Ghz",
+    "poly_agf": "6.19Ghz",
+    "poly_agg": "6.19Ghz",
+    "poly_agh": "6.19Ghz",
+    "poly_agi": "6.19Ghz",
+    "poly_agj": "6.19Ghz",
+    "poly_agk": "6.19Ghz",
+    "poly_agl": "6.19Ghz",
+    "poly_agm": "6.19Ghz",
+    "poly_agn": "6.19Ghz",
+    "poly_ago": "6.19Ghz",
+    "poly_agp": "6.19Ghz",
+    "poly_agq": "6.76Ghz",
+    "poly_agr": "6.76Ghz",
+    "poly_ags": "6.76Ghz",
+    "poly_agt": "6.76Ghz",
+    "poly_agu": "6.76Ghz",
+    "poly_agv": "6.76Ghz",
+    "poly_agw": "6.76Ghz",
+    "poly_agx": "6.76Ghz",
+    "poly_agy": "6.76Ghz",
+    "poly_agz": "6.76Ghz",
+    "poly_ag0": "6.76Ghz",
+    "poly_ag1": "6.42Ghz",
+    "poly_ag2": "6.42Ghz",
+    "poly_ag3": "6.42Ghz",
+    "poly_ag4": "6.42Ghz",
+    "poly_ag5": "6.42Ghz",
+    "poly_ag6": "6.42Ghz",
+    "poly_ag7": "6.42Ghz",
+    "poly_ag8": "6.42Ghz",
+    "poly_ag9": "6.42Ghz",
+    "poly_aha": "6.42Ghz",
+    "poly_ahb": "6.42Ghz",
+    "poly_ahc": "6.42Ghz",
+    "poly_ahd": "6.8Ghz",
+    "poly_ahe": "6.8Ghz",
+    "poly_ahf": "6.8Ghz",
+    "poly_ahg": "6.8Ghz",
+    "poly_ahh": "6.8Ghz",
+    "poly_ahi": "6.8Ghz",
+    "poly_ahj": "6.8Ghz",
+    "poly_ahk": "6.8Ghz",
+    "poly_ahl": "6.8Ghz",
+    "poly_ahm": "6.8Ghz",
+    "poly_ahn": "6.8Ghz",
+    "poly_aho": "6.71Ghz",
+    "poly_ahp": "6.71Ghz",
+    "poly_ahq": "6.71Ghz",
+    "poly_ahr": "6.71Ghz",
+    "poly_ahs": "6.71Ghz",
+    "poly_aht": "6.71Ghz",
+    "poly_ahu": "6.71Ghz",
+    "poly_ahv": "6.71Ghz",
+    "poly_ahw": "6.71Ghz",
+    "poly_ahx": "6.71Ghz",
+    "poly_ahy": "6.71Ghz",
+    "poly_ahz": "6.18Ghz",
+    "poly_ah0": "6.18Ghz",
+    "poly_ah1": "6.18Ghz",
+    "poly_ah2": "6.18Ghz",
+    "poly_ah3": "6.18Ghz",
+    "poly_ah4": "6.18Ghz",
+    "poly_ah5": "6.18Ghz",
+    "poly_ah6": "6.18Ghz",
+    "poly_ah7": "6.18Ghz",
+    "poly_ah8": "6.18Ghz",
+    "poly_ah9": "6.18Ghz",
+    "poly_aia": "6.18Ghz",
+    "poly_aib": "6.99Ghz",
+    "poly_aic": "6.99Ghz",
+    "poly_aid": "6.99Ghz",
+    "poly_aie": "6.99Ghz",
+    "poly_aif": "6.99Ghz",
+    "poly_aig": "6.99Ghz",
+    "poly_aih": "6.99Ghz",
+    "poly_aii": "6.99Ghz",
+    "poly_aij": "6.99Ghz",
+    "poly_aik": "6.99Ghz",
+    "poly_ail": "6.99Ghz",
+    "poly_aim": "6.15Ghz",
+    "poly_ain": "6.15Ghz",
+    "poly_aio": "6.15Ghz",
+    "poly_aip": "6.15Ghz",
+    "poly_aiq": "6.15Ghz",
+    "poly_air": "6.15Ghz",
+    "poly_ais": "6.15Ghz",
+    "poly_ait": "6.15Ghz",
+    "poly_aiu": "6.15Ghz",
+    "poly_aiv": "6.15Ghz",
+    "poly_aiw": "6.15Ghz",
+    "poly_aix": "6.15Ghz",
+    "poly_aiy": "6.55Ghz",
+    "poly_aiz": "6.55Ghz",
+    "poly_ai0": "6.55Ghz",
+    "poly_ai1": "6.55Ghz",
+    "poly_ai2": "6.55Ghz",
+    "poly_ai3": "6.55Ghz",
+    "poly_ai4": "6.55Ghz",
+    "poly_ai5": "6.55Ghz",
+    "poly_ai6": "6.55Ghz",
+    "poly_ai7": "6.55Ghz",
+    "poly_ai8": "6.55Ghz",
+    "poly_ai9": "6.55Ghz",
+    "poly_aja": "6.78Ghz",
+    "poly_ajb": "6.78Ghz",
+    "poly_ajc": "6.78Ghz",
+    "poly_ajd": "6.78Ghz",
+    "poly_aje": "6.78Ghz",
+    "poly_ajf": "6.78Ghz",
+    "poly_ajg": "6.78Ghz",
+    "poly_ajh": "6.78Ghz",
+    "poly_aji": "6.78Ghz",
+    "poly_ajj": "6.78Ghz",
+    "poly_ajk": "6.78Ghz",
+    "poly_ajl": "6.54Ghz",
+    "poly_ajm": "6.54Ghz",
+    "poly_ajn": "6.54Ghz",
+    "poly_ajo": "6.54Ghz",
+    "poly_ajp": "6.54Ghz",
+    "poly_ajq": "6.54Ghz",
+    "poly_ajr": "6.54Ghz",
+    "poly_ajs": "6.54Ghz",
+    "poly_ajt": "6.54Ghz",
+    "poly_aju": "6.54Ghz",
+    "poly_ajv": "6.54Ghz",
+    "poly_ajw": "6.54Ghz",
+    "poly_ajx": "6.21Ghz",
+    "poly_ajy": "6.21Ghz",
+    "poly_ajz": "6.21Ghz",
+    "poly_aj0": "6.21Ghz",
+    "poly_aj1": "6.21Ghz",
+    "poly_aj2": "6.21Ghz",
+    "poly_aj3": "6.21Ghz",
+    "poly_aj4": "6.21Ghz",
+    "poly_aj5": "6.21Ghz",
+    "poly_aj6": "6.21Ghz",
+    "poly_aj7": "6.21Ghz",
+    "poly_aj8": "6.21Ghz",
+    "poly_aj9": "6.08Ghz",
+    "poly_aka": "6.08Ghz",
+    "poly_akb": "6.08Ghz",
+    "poly_akc": "6.08Ghz",
+    "poly_akd": "6.08Ghz",
+    "poly_ake": "6.08Ghz",
+    "poly_akf": "6.08Ghz",
+    "poly_akg": "6.08Ghz",
+    "poly_akh": "6.08Ghz",
+    "poly_aki": "6.08Ghz",
+    "poly_akj": "6.08Ghz",
+    "poly_akk": "6.08Ghz",
+    "poly_akl": "6.34Ghz",
+    "poly_akm": "6.34Ghz",
+    "poly_akn": "6.34Ghz",
+    "poly_ako": "6.34Ghz",
+    "poly_akp": "6.34Ghz",
+    "poly_akq": "6.34Ghz",
+    "poly_akr": "6.34Ghz",
+    "poly_aks": "6.34Ghz",
+    "poly_akt": "6.34Ghz",
+    "poly_aku": "6.34Ghz",
+    "poly_akv": "6.34Ghz",
+    "poly_akw": "6.34Ghz",
+    "poly_akx": "6.50Ghz",
+    "poly_aky": "6.50Ghz",
+    "poly_akz": "6.50Ghz",
+    "poly_ak0": "6.50Ghz",
+    "poly_ak1": "6.50Ghz",
+    "poly_ak2": "6.50Ghz",
+    "poly_ak3": "6.50Ghz",
+    "poly_ak4": "6.50Ghz",
+    "poly_ak5": "6.50Ghz",
+    "poly_ak6": "6.50Ghz",
+    "poly_ak7": "6.50Ghz",
+    "poly_ak8": "6.50Ghz",
+    "poly_ak9": "6.05Ghz",
+    "poly_ala": "6.05Ghz",
+    "poly_alb": "6.05Ghz",
+    "poly_alc": "6.05Ghz",
+    "poly_ald": "6.05Ghz",
+    "poly_ale": "6.05Ghz",
+    "poly_alf": "6.05Ghz",
+    "poly_alg": "6.05Ghz",
+    "poly_alh": "6.05Ghz",
+    "poly_ali": "6.05Ghz",
+    "poly_alj": "6.05Ghz",
+    "poly_alk": "6.05Ghz",
+    "poly_all": "6.2Ghz",
+    "poly_alm": "6.2Ghz",
+    "poly_aln": "6.2Ghz",
+    "poly_alo": "6.2Ghz",
+    "poly_alp": "6.2Ghz",
+    "poly_alq": "6.2Ghz",
+    "poly_alr": "6.2Ghz",
+    "poly_als": "6.2Ghz",
+    "poly_alt": "6.2Ghz",
+    "poly_alu": "6.2Ghz",
+    "poly_alv": "6.2Ghz",
+    "poly_alw": "6.2Ghz",
+    "poly_alx": "6.59Ghz",
+    "poly_aly": "6.59Ghz",
+    "poly_alz": "6.59Ghz",
+    "poly_al0": "6.59Ghz",
+    "poly_al1": "6.59Ghz",
+    "poly_al2": "6.59Ghz",
+    "poly_al3": "6.59Ghz",
+    "poly_al4": "6.59Ghz",
+    "poly_al5": "6.59Ghz",
+    "poly_al6": "6.59Ghz",
+    "poly_al7": "6.59Ghz",
+    "poly_al8": "6.23Ghz",
+    "poly_al9": "6.23Ghz",
+    "poly_ama": "6.23Ghz",
+    "poly_amb": "6.23Ghz",
+    "poly_amc": "6.23Ghz",
+    "poly_amd": "6.23Ghz",
+    "poly_ame": "6.23Ghz",
+    "poly_amf": "6.23Ghz",
+    "poly_amg": "6.23Ghz",
+    "poly_amh": "6.23Ghz",
+    "poly_ami": "6.23Ghz",
+    "poly_amj": "6.23Ghz",
+    "poly_amk": "6.77Ghz",
+    "poly_aml": "6.77Ghz",
+    "poly_amm": "6.77Ghz",
+    "poly_amn": "6.77Ghz",
+    "poly_amo": "6.77Ghz",
+    "poly_amp": "6.77Ghz",
+    "poly_amq": "6.77Ghz",
+    "poly_amr": "6.77Ghz",
+    "poly_ams": "6.77Ghz",
+    "poly_amt": "6.77Ghz",
+    "poly_amu": "6.77Ghz",
+    "poly_amv": "6.37Ghz",
+    "poly_amw": "6.37Ghz",
+    "poly_amx": "6.37Ghz",
+    "poly_amy": "6.37Ghz",
+    "poly_amz": "6.37Ghz",
+    "poly_am0": "6.37Ghz",
+    "poly_am1": "6.37Ghz",
+    "poly_am2": "6.37Ghz",
+    "poly_am3": "6.37Ghz",
+    "poly_am4": "6.37Ghz",
+    "poly_am5": "6.37Ghz",
+    "poly_am6": "6.37Ghz"
+  },
+  "poly_to_edge": {
+    "poly_aaa": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aab": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aac": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aad": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aae": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aaf": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aag": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aah": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aai": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aaj": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aak": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aal": [
+      "Q0",
+      "Q1"
+    ],
+    "poly_aam": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aan": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aao": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aap": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aaq": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aar": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aas": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aat": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aau": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aav": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aaw": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aax": [
+      "Q0",
+      "Q5"
+    ],
+    "poly_aay": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aaz": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aa0": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aa1": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aa2": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aa3": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aa4": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aa5": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aa6": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aa7": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aa8": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aa9": [
+      "Q1",
+      "Q2"
+    ],
+    "poly_aba": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abb": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abc": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abd": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abe": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abf": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abg": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abh": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abi": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abj": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abk": [
+      "Q1",
+      "Q6"
+    ],
+    "poly_abl": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abm": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abn": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abo": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abp": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abq": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abr": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abs": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abt": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abu": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abv": [
+      "Q2",
+      "Q3"
+    ],
+    "poly_abw": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_abx": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_aby": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_abz": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_ab0": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_ab1": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_ab2": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_ab3": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_ab4": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_ab5": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_ab6": [
+      "Q2",
+      "Q7"
+    ],
+    "poly_ab7": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_ab8": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_ab9": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_aca": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_acb": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_acc": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_acd": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_ace": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_acf": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_acg": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_ach": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_aci": [
+      "Q3",
+      "Q4"
+    ],
+    "poly_acj": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_ack": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_acl": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_acm": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_acn": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_aco": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_acp": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_acq": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_acr": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_acs": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_act": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_acu": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_acv": [
+      "Q3",
+      "Q8"
+    ],
+    "poly_acw": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_acx": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_acy": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_acz": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_ac0": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_ac1": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_ac2": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_ac3": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_ac4": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_ac5": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_ac6": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_ac7": [
+      "Q4",
+      "Q9"
+    ],
+    "poly_ac8": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_ac9": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_ada": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_adb": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_adc": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_add": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_ade": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_adf": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_adg": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_adh": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_adi": [
+      "Q5",
+      "Q6"
+    ],
+    "poly_adj": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_adk": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_adl": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_adm": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_adn": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_ado": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_adp": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_adq": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_adr": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_ads": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_adt": [
+      "Q5",
+      "Q10"
+    ],
+    "poly_adu": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_adv": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_adw": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_adx": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_ady": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_adz": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_ad0": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_ad1": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_ad2": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_ad3": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_ad4": [
+      "Q6",
+      "Q7"
+    ],
+    "poly_ad5": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_ad6": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_ad7": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_ad8": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_ad9": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_aea": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_aeb": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_aec": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_aed": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_aee": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_aef": [
+      "Q6",
+      "Q11"
+    ],
+    "poly_aeg": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_aeh": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_aei": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_aej": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_aek": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_ael": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_aem": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_aen": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_aeo": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_aep": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_aeq": [
+      "Q7",
+      "Q8"
+    ],
+    "poly_aer": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_aes": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_aet": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_aeu": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_aev": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_aew": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_aex": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_aey": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_aez": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_ae0": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_ae1": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_ae2": [
+      "Q7",
+      "Q12"
+    ],
+    "poly_ae3": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_ae4": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_ae5": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_ae6": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_ae7": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_ae8": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_ae9": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_afa": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_afb": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_afc": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_afd": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_afe": [
+      "Q8",
+      "Q9"
+    ],
+    "poly_aff": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afg": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afh": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afi": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afj": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afk": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afl": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afm": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afn": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afo": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afp": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afq": [
+      "Q8",
+      "Q13"
+    ],
+    "poly_afr": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_afs": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_aft": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_afu": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_afv": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_afw": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_afx": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_afy": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_afz": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_af0": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_af1": [
+      "Q9",
+      "Q14"
+    ],
+    "poly_af2": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_af3": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_af4": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_af5": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_af6": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_af7": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_af8": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_af9": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_aga": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_agb": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_agc": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_agd": [
+      "Q10",
+      "Q11"
+    ],
+    "poly_age": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agf": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agg": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agh": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agi": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agj": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agk": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agl": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agm": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agn": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_ago": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agp": [
+      "Q10",
+      "Q15"
+    ],
+    "poly_agq": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_agr": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_ags": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_agt": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_agu": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_agv": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_agw": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_agx": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_agy": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_agz": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_ag0": [
+      "Q11",
+      "Q12"
+    ],
+    "poly_ag1": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ag2": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ag3": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ag4": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ag5": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ag6": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ag7": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ag8": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ag9": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_aha": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ahb": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ahc": [
+      "Q11",
+      "Q16"
+    ],
+    "poly_ahd": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_ahe": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_ahf": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_ahg": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_ahh": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_ahi": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_ahj": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_ahk": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_ahl": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_ahm": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_ahn": [
+      "Q12",
+      "Q13"
+    ],
+    "poly_aho": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_ahp": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_ahq": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_ahr": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_ahs": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_aht": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_ahu": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_ahv": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_ahw": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_ahx": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_ahy": [
+      "Q12",
+      "Q17"
+    ],
+    "poly_ahz": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_ah0": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_ah1": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_ah2": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_ah3": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_ah4": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_ah5": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_ah6": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_ah7": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_ah8": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_ah9": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_aia": [
+      "Q13",
+      "Q14"
+    ],
+    "poly_aib": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_aic": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_aid": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_aie": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_aif": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_aig": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_aih": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_aii": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_aij": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_aik": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_ail": [
+      "Q13",
+      "Q18"
+    ],
+    "poly_aim": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_ain": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_aio": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_aip": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_aiq": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_air": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_ais": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_ait": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_aiu": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_aiv": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_aiw": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_aix": [
+      "Q14",
+      "Q19"
+    ],
+    "poly_aiy": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_aiz": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_ai0": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_ai1": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_ai2": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_ai3": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_ai4": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_ai5": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_ai6": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_ai7": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_ai8": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_ai9": [
+      "Q15",
+      "Q16"
+    ],
+    "poly_aja": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_ajb": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_ajc": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_ajd": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_aje": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_ajf": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_ajg": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_ajh": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_aji": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_ajj": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_ajk": [
+      "Q15",
+      "Q20"
+    ],
+    "poly_ajl": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajm": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajn": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajo": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajp": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajq": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajr": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajs": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajt": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_aju": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajv": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajw": [
+      "Q16",
+      "Q17"
+    ],
+    "poly_ajx": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_ajy": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_ajz": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_aj0": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_aj1": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_aj2": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_aj3": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_aj4": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_aj5": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_aj6": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_aj7": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_aj8": [
+      "Q16",
+      "Q21"
+    ],
+    "poly_aj9": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_aka": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_akb": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_akc": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_akd": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_ake": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_akf": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_akg": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_akh": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_aki": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_akj": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_akk": [
+      "Q17",
+      "Q18"
+    ],
+    "poly_akl": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_akm": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_akn": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_ako": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_akp": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_akq": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_akr": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_aks": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_akt": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_aku": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_akv": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_akw": [
+      "Q17",
+      "Q22"
+    ],
+    "poly_akx": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_aky": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_akz": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_ak0": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_ak1": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_ak2": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_ak3": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_ak4": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_ak5": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_ak6": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_ak7": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_ak8": [
+      "Q18",
+      "Q19"
+    ],
+    "poly_ak9": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_ala": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_alb": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_alc": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_ald": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_ale": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_alf": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_alg": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_alh": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_ali": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_alj": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_alk": [
+      "Q18",
+      "Q23"
+    ],
+    "poly_all": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_alm": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_aln": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_alo": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_alp": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_alq": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_alr": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_als": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_alt": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_alu": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_alv": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_alw": [
+      "Q19",
+      "Q24"
+    ],
+    "poly_alx": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_aly": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_alz": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_al0": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_al1": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_al2": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_al3": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_al4": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_al5": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_al6": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_al7": [
+      "Q20",
+      "Q21"
+    ],
+    "poly_al8": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_al9": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_ama": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_amb": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_amc": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_amd": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_ame": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_amf": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_amg": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_amh": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_ami": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_amj": [
+      "Q21",
+      "Q22"
+    ],
+    "poly_amk": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_aml": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_amm": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_amn": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_amo": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_amp": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_amq": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_amr": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_ams": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_amt": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_amu": [
+      "Q22",
+      "Q23"
+    ],
+    "poly_amv": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_amw": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_amx": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_amy": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_amz": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_am0": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_am1": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_am2": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_am3": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_am4": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_am5": [
+      "Q23",
+      "Q24"
+    ],
+    "poly_am6": [
+      "Q23",
+      "Q24"
+    ]
+  }
+}
