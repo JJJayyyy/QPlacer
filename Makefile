@@ -3,12 +3,12 @@ UNAME_S := $(shell uname -s)
 HAS_NVIDIA := $(shell command -v nvidia-smi >/dev/null 2>&1 && echo 1 || echo 0)
 
 ifeq ($(UNAME_S)-$(HAS_NVIDIA),Linux-1)
-  DOCKERFILE ?= Dockerfile
+  DOCKERFILE ?= docker/Dockerfile.gpu
   IMAGE      ?= qplacer:cuda
   GPU_FLAGS  ?= --gpus 1
   DEVICE_ARG ?= --gpu
 else
-  DOCKERFILE ?= Dockerfile.cpu
+  DOCKERFILE ?= docker/Dockerfile.cpu
   IMAGE      ?= qplacer:cpu
   GPU_FLAGS  ?=
   DEVICE_ARG ?= --cpu
@@ -34,10 +34,10 @@ docker:
 	docker build --file $(DOCKERFILE) --tag $(IMAGE) .
 
 docker-cpu:
-	docker build --file Dockerfile.cpu --tag qplacer:cpu .
+	docker build --file docker/Dockerfile.cpu --tag qplacer:cpu .
 
 docker-cuda:
-	docker build --file Dockerfile --tag qplacer:cuda .
+	docker build --file docker/Dockerfile.gpu --tag qplacer:cuda .
 
 build:
 	docker run --rm $(GPU_FLAGS) -v "$(CURDIR)":/Qplacer -w /Qplacer/qplacer $(IMAGE) ./compile.sh --clean

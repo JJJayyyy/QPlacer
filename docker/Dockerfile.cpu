@@ -32,7 +32,7 @@ ENV CONDA_DEFAULT_ENV=qplacer_env
 ENV PATH=/opt/conda/envs/qplacer_env/bin:/opt/conda/bin:$PATH
 
 # Install CPU PyTorch and Python dependencies
-COPY requirements.txt /tmp/requirements.txt
+COPY docker/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir torch==2.2.2 \
     && pip install --no-cache-dir -r /tmp/requirements.txt \
     && rm -f /tmp/requirements.txt

@@ -7,7 +7,7 @@
 ```bash
 conda create -n qplacer_eval python=3.9
 conda activate qplacer_eval
-pip install -r requirements.txt
+pip install -r docker/requirements.txt
 ```
 
 
@@ -51,7 +51,7 @@ Placement Results → device_characterization.py → device_data.pkl
 
 ## Dependencies
 
-All evaluation scripts share the lightweight dependency list in `requirements.txt` (`numpy`, `scipy`, `networkx`, `shapely`, `matplotlib`, `qiskit==0.39.5`) — no `qiskit-metal` or `geopandas` required.
+All evaluation scripts share the lightweight dependency list in `docker/requirements.txt` (`numpy`, `scipy`, `networkx`, `shapely`, `matplotlib`, `qiskit==0.39.5`) — no `qiskit-metal` or `geopandas` required.
 
 ## Configuration
 

@@ -106,12 +106,12 @@ git submodule update
 #### Build & Launch Docker Manually
 - **Linux Server with NVIDIA GPU (CUDA 11.8):**
   ```bash
-  docker build --file Dockerfile --tag qplacer:cuda .
+  docker build --file docker/Dockerfile.gpu --tag qplacer:cuda .
   docker run --gpus 1 --rm -it -v "$(pwd)":/Qplacer -w /Qplacer/qplacer qplacer:cuda bash
   ```
 - **macOS (Apple Silicon / Intel) or CPU-only Linux:**
   ```bash
-  docker build --file Dockerfile.cpu --tag qplacer:cpu .
+  docker build --file docker/Dockerfile.cpu --tag qplacer:cpu .
   docker run --rm -it -v "$(pwd)":/Qplacer -w /Qplacer/qplacer qplacer:cpu bash
   ```
 
@@ -156,13 +156,13 @@ See [`qplacer/qplacer_eval/README.md`](qplacer/qplacer_eval/README.md) and [`qpl
 ```text
 QPlacer/
 ├── Makefile                    # Auto-detecting CUDA/CPU Docker workflow
-├── Dockerfile                  # Linux + NVIDIA CUDA 11.8 image
-├── Dockerfile.cpu              # Multi-arch (ARM64 / x86_64) CPU image
 ├── CMakeLists.txt              # Top-level C++/CUDA PyTorch extension build
-├── requirements.txt            # Minimal Python dependency list (8 packages)
+├── docker/                     # Dockerfile.gpu, Dockerfile.cpu, and requirements.txt
+├── images/                     # Architecture & layout overview figures
 └── qplacer/
     ├── run_qplacer.py          # Unified CLI (benchmark -> placement -> evaluation)
     ├── compile.sh              # Memory- & architecture-aware operator build script
+    ├── cmake/                  # PyTorch C++/CUDA CMake helper module
     ├── qplacer_bm/             # Topology, frequency assignment, LEF/DEF/JSON I/O & collision checker
     ├── qplacer_engine/         # Analytical placer + C++/CUDA ops (frequency_repulsion, qGDP legalizers)
     ├── qplacer_eval/           # Device characterization & circuit simulation CLI scripts

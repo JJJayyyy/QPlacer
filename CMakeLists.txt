@@ -18,13 +18,13 @@ if(CMAKE_CXX_FLAGS)
 endif(CMAKE_CXX_FLAGS)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS_INIT}" CACHE STRING "Flags used by the compiler during all build types." FORCE)
 
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/qplacer/cmake")
 
 set(CUDA_USE_STATIC_CUDA_RUNTIME OFF)
 set(CUDA_PROPAGATE_HOST_FLAGS ON)
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 
-include(cmake/TorchExtension.cmake)
+include(qplacer/cmake/TorchExtension.cmake)
 
 # Match PyTorch's _GLIBCXX_USE_CXX11_ABI automatically unless explicitly overridden
 if(NOT DEFINED CMAKE_CXX_ABI OR "${CMAKE_CXX_ABI}" STREQUAL "")
