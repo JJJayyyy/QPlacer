@@ -22,7 +22,8 @@ int greedyLegalizationCPU(
         int num_bins_x, int num_bins_y, 
         const int num_nodes, 
         const int num_movable_nodes,
-		const std::vector<std::vector<int>> node_in_group
+		const std::vector<std::vector<int>>& node_in_group,
+		const std::unordered_map<int, std::vector<int>>& potential_collision_map
         ){
     float milliseconds = 0; 
 
@@ -118,7 +119,8 @@ int greedyLegalizationCPU(
 				4.0, 
 				i%2,  
 				&num_unplaced_cells_host,
-				node_in_group	// nodes in edges
+				node_in_group,	// nodes in edges
+				potential_collision_map
 			);
             milliseconds = (clock()-milliseconds)/CLOCKS_PER_SEC*1000; 
             qplacerPrint(kINFO, "%s legalizeBin takes %.3f ms\n", 
@@ -205,7 +207,8 @@ int instantiateGreedyLegalizationCPU(
 	int num_bins_x, int num_bins_y, 
 	const int num_nodes, 
 	const int num_movable_nodes,
-	std::vector<std::vector<int>> node_in_group
+	const std::vector<std::vector<int>>& node_in_group,
+	const std::unordered_map<int, std::vector<int>>& potential_collision_map
 	){
 	qplacerPrint(kINFO, "---------- Greedy float ----------\n");
     return greedyLegalizationCPU(
@@ -218,7 +221,8 @@ int instantiateGreedyLegalizationCPU(
 		num_bins_x, num_bins_y, 
 		num_nodes, 
 		num_movable_nodes,
-		node_in_group
+		node_in_group,
+		potential_collision_map
 	);
 }
 
@@ -232,7 +236,8 @@ int instantiateGreedyLegalizationCPU(
 	int num_bins_x, int num_bins_y, 
 	const int num_nodes, 
 	const int num_movable_nodes,
-	std::vector<std::vector<int>> node_in_group
+	const std::vector<std::vector<int>>& node_in_group,
+	const std::unordered_map<int, std::vector<int>>& potential_collision_map
 	){
 	qplacerPrint(kINFO, "---------- Greedy double ----------\n");
     return greedyLegalizationCPU(
@@ -245,7 +250,8 @@ int instantiateGreedyLegalizationCPU(
 		num_bins_x, num_bins_y, 
 		num_nodes, 
 		num_movable_nodes,
-		node_in_group
+		node_in_group,
+		potential_collision_map
 	);
 }
 

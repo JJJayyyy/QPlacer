@@ -1,5 +1,6 @@
 #include "utility/src/torch.h"
 #include "utility/src/utils.h"
+#include <cmath>
 #include <unordered_map>
 #include <vector>
 
@@ -10,41 +11,80 @@ template <typename T>
 void computeRepulsionForceLauncher(
     const T* pos_tensor, const T* node_size_x_tensor, const T* node_size_y_tensor,
     const std::unordered_map<int, std::vector<int>>& potential_collision_map,
-    T epsilon, T qubit_dist_threshold_x, T qubit_dist_threshold_y, T force_ratio,
-    int num_nodes, T* energy_tensor) {
+    T epsilon, T cutoff_x, T cutoff_y, T force_ratio,
+    int num_nodes, T* grad_tensor, double* total_energy_out) {
+
+    double total_energy = 0.0;
+    const T eps_sq = epsilon * epsilon;
 
     for (const auto& pair : potential_collision_map) {
         int node = pair.first;
         const auto& potential_colliders = pair.second;
 
-        for (int collider : potential_colliders) {
-            T dx = pos_tensor[collider] - pos_tensor[node];
-            T dy = pos_tensor[collider + num_nodes] - pos_tensor[node + num_nodes];
-            T distance_x = std::max(std::abs(dx) - (node_size_x_tensor[collider] + node_size_x_tensor[node]), epsilon);
-            T distance_y = std::max(std::abs(dy) - (node_size_y_tensor[collider] + node_size_y_tensor[node]), epsilon);
-            
-            if (distance_x < qubit_dist_threshold_x && distance_y < qubit_dist_threshold_y) {
-                T force_x = force_ratio / (distance_x * distance_x);
-                T force_y = force_ratio / (distance_y * distance_y);
+        const T wx = node_size_x_tensor[node];
+        const T wy = node_size_y_tensor[node];
+        const T cx_i = pos_tensor[node] + static_cast<T>(0.5) * wx;
+        const T cy_i = pos_tensor[node + num_nodes] + static_cast<T>(0.5) * wy;
 
-                energy_tensor[node] += (dx > 0) ? force_x : -force_x;
-                energy_tensor[node + num_nodes] += (dy > 0) ? force_y : -force_y;
+        T gx_acc = static_cast<T>(0);
+        T gy_acc = static_cast<T>(0);
+
+        for (int collider : potential_colliders) {
+            const T c_wx = node_size_x_tensor[collider];
+            const T c_wy = node_size_y_tensor[collider];
+            const T cx_j = pos_tensor[collider] + static_cast<T>(0.5) * c_wx;
+            const T cy_j = pos_tensor[collider + num_nodes] + static_cast<T>(0.5) * c_wy;
+
+            const T rx = static_cast<T>(0.5) * (wx + c_wx) + cutoff_x;
+            const T ry = static_cast<T>(0.5) * (wy + c_wy) + cutoff_y;
+
+            const T dx = cx_i - cx_j;
+            const T dy = cy_i - cy_j;
+
+            // Fast bounding-box reject outside cutoff ellipse
+            if (std::abs(dx) >= rx || std::abs(dy) >= ry) {
+                continue;
+            }
+
+            const T nx = dx / rx;
+            const T ny = dy / ry;
+            const T r_norm = std::sqrt(nx * nx + ny * ny + eps_sq);
+
+            if (r_norm < static_cast<T>(1.0)) {
+                const T one_minus_r = static_cast<T>(1.0) - r_norm;
+                // Weight by geometric mean cell area so large qubits receive balanced
+                // repulsion after area-based preconditioning (wireblocks remain 1.0).
+                const T pair_weight = force_ratio * std::sqrt((wx * wy) * (c_wx * c_wy));
+                // Pairwise potential U = 0.25 * pair_weight * (1 - r)^2
+                // (factor 0.25 because symmetric map visits both (i,j) and (j,i))
+                total_energy += 0.25 * static_cast<double>(pair_weight * one_minus_r * one_minus_r);
+
+                // Exact gradient d(sum U)/dx_i = -pair_weight * (1 - r) / r * dx / rx^2
+                const T coeff = -pair_weight * one_minus_r / r_norm;
+                gx_acc += coeff * (dx / (rx * rx));
+                gy_acc += coeff * (dy / (ry * ry));
             }
         }
+
+        grad_tensor[node] += gx_acc;
+        grad_tensor[node + num_nodes] += gy_acc;
     }
+
+    *total_energy_out = total_energy;
 }
 
-at::Tensor frequency_repulsion(
+std::vector<at::Tensor> frequency_repulsion(
     at::Tensor pos, at::Tensor node_size_x, at::Tensor node_size_y,
     const std::unordered_map<int, std::vector<int>>& potential_collision_map,
-    double qubit_dist_threshold_x, double qubit_dist_threshold_y, 
+    double cutoff_x, double cutoff_y,
     double force_ratio, double epsilon, int num_nodes) {
 
     CHECK_FLAT_CPU(pos);
     CHECK_EVEN(pos);
     CHECK_CONTIGUOUS(pos);
 
-    at::Tensor energy = at::zeros_like(pos);
+    at::Tensor grad = at::zeros_like(pos);
+    double total_energy = 0.0;
 
     QPLACER_DISPATCH_FLOATING_TYPES(pos, "computeRepulsionForceLauncher", [&] {
         QPLACER_NAMESPACE::computeRepulsionForceLauncher<scalar_t>(
@@ -52,12 +92,17 @@ at::Tensor frequency_repulsion(
             QPLACER_TENSOR_DATA_PTR(node_size_x, scalar_t),
             QPLACER_TENSOR_DATA_PTR(node_size_y, scalar_t),
             potential_collision_map,
-            epsilon, qubit_dist_threshold_x, qubit_dist_threshold_y, force_ratio,
+            static_cast<scalar_t>(epsilon),
+            static_cast<scalar_t>(cutoff_x),
+            static_cast<scalar_t>(cutoff_y),
+            static_cast<scalar_t>(force_ratio),
             num_nodes,
-            QPLACER_TENSOR_DATA_PTR(energy, scalar_t));
+            QPLACER_TENSOR_DATA_PTR(grad, scalar_t),
+            &total_energy);
     });
 
-    return energy;
+    at::Tensor energy = at::full({1}, total_energy, pos.options());
+    return {energy, grad};
 }
 
 QPLACER_END_NAMESPACE
@@ -65,5 +110,5 @@ QPLACER_END_NAMESPACE
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("frequency_repulsion", &QPLACER_NAMESPACE::frequency_repulsion,
-        "Frequency Electric Force");
+        "Smooth 2D Frequency Electric Repulsion");
 }

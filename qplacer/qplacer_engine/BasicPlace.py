@@ -17,6 +17,7 @@ import operators.qplacement.ops.legality_check.legality_check as legality_check
 import operators.qplacement.ops.lcoupler_legalize.lcoupler_legalize as linear_coupler_legalize
 import operators.qplacement.ops.qubit_legalize.qubit_legalize as qubit_legalize
 import operators.qplacement.ops.draw_place.draw_place as draw_place
+from FrequencyDetailedPlace import frequency_detailed_place
 
 
 class PlaceDataCollection(object):
@@ -486,6 +487,7 @@ class BasicPlace(nn.Module):
             num_terminal_NIs=placedb.num_terminal_NIs,
             num_filler_nodes=placedb.num_filler_nodes,
             node_in_group=placedb.node_in_group,
+            potential_collision_map=params.potential_collision_map if params.frequency_assign else None,
             )
 
         def build_legalization_op(pos):
@@ -503,6 +505,9 @@ class BasicPlace(nn.Module):
             num_diff_pos12 = torch.count_nonzero(pos1_clone - pos2_clone)
             logging.info(f"Number of moved node (Greedy legalization) : {num_diff_pos12}")
             self.plot_legalization(params, "Greedy", pos2.data.clone().cpu().numpy())
+
+            if params.frequency_assign:
+                pos2 = frequency_detailed_place(pos2, placedb, params)
 
             legal = self.op_collections.legality_check_op(pos2)
             if not legal:

@@ -94,7 +94,7 @@ class FreqCollisionChecker:
         return float(freq_str.lower().replace('ghz', '').strip())
 
     def check_freq_difference(self, freq_str_1, freq_str_2):
-        return abs(self.convert_freq_to_float(freq_str_1)- self.convert_freq_to_float(freq_str_2))
+        return round(abs(self.convert_freq_to_float(freq_str_1) - self.convert_freq_to_float(freq_str_2)), 6)
     
     def get_qubit_collision_boundry(self, qubit1, qubit2, th=0.1, verbal=False):
         poly1 = self.all_polygons[qubit1]
@@ -102,7 +102,7 @@ class FreqCollisionChecker:
         if poly1.touches(poly2) or poly1.intersects(poly2):
             f1 = self.convert_freq_to_float(self.component_to_freq_map[qubit1])
             f2 = self.convert_freq_to_float(self.component_to_freq_map[qubit2])
-            if abs(f1 - f2) < th:
+            if round(abs(f1 - f2), 6) < th:
                 intersection = poly1.intersection(poly2)
                 if intersection.geom_type == 'LineString':
                     if verbal:
@@ -142,7 +142,7 @@ class FreqCollisionChecker:
             if intersection.geom_type == 'LineString':
                 f1 = self.convert_freq_to_float(self.component_to_freq_map[blk1])
                 f2 = self.convert_freq_to_float(self.component_to_freq_map[blk2])
-                if abs(f1 - f2) < th:
+                if round(abs(f1 - f2), 6) < th:
                     if verbal:
                         logging.warning(f'{blk1:<3} {poly1.exterior.coords[0]} | {blk2:<3} {poly2.exterior.coords[0]} collide @ ({f1}, {f2})')
                     return intersection, True, False
@@ -723,7 +723,7 @@ class FreqCollisionChecker:
 
         qubit_list = list(self.qubit_to_freq_map.keys())
         for q1, q2 in itertools.combinations(qubit_list, 2):
-            if self.check_freq_difference(self.qubit_to_freq_map[q1], self.qubit_to_freq_map[q2]) <= self.q_th:
+            if self.check_freq_difference(self.qubit_to_freq_map[q1], self.qubit_to_freq_map[q2]) < self.q_th:
                 q1_idx, q2_idx = nodes_order[q1], nodes_order[q2]
                 potential_freq_collisions[q1_idx].append(q2_idx)
                 potential_freq_collisions[q2_idx].append(q1_idx)
@@ -736,7 +736,7 @@ class FreqCollisionChecker:
         
         edge_list = list(self.edge_to_freq_map.keys())
         for e1, e2 in itertools.combinations(edge_list, 2):
-            if self.check_freq_difference(self.edge_to_freq_map[e1], self.edge_to_freq_map[e2]) <= self.r_th:
+            if self.check_freq_difference(self.edge_to_freq_map[e1], self.edge_to_freq_map[e2]) < self.r_th:
                 e1_wireblks = self.wireblk_to_idx_map[e1]
                 e2_wireblks = self.wireblk_to_idx_map[e2]
                 for w1 in e1_wireblks:

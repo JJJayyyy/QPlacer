@@ -8,13 +8,16 @@ QPLACER_BEGIN_NAMESPACE
 ///
 /// @param init_x database for legalization.
 template <typename T>
-int greedyLegalizationLauncher(LegalizationDB<T> db, 
-							const std::vector<std::vector<int>> node_in_group) {
+int greedyLegalizationLauncher(
+		LegalizationDB<T> db, 
+		const std::vector<std::vector<int>>& node_in_group,
+		const std::unordered_map<int, std::vector<int>>& potential_collision_map) {
 	greedyLegalizationCPU(
 		db, db.init_x, db.init_y, db.node_size_x, db.node_size_y, db.x, db.y, 
 		db.xl, db.yl, db.xh, db.yh, db.site_width, db.row_height, 
 		db.num_bins_x, db.num_bins_y, db.num_nodes, db.num_movable_nodes,
-		node_in_group
+		node_in_group,
+		potential_collision_map
 		);
   	return 0;
 }
@@ -54,7 +57,8 @@ at::Tensor greedy_legalization_forward(
     at::Tensor node2fence_region_map, double xl, double yl, double xh, double yh, 
     double site_width, double row_height, int num_bins_x, int num_bins_y, 
     int num_movable_nodes, int num_terminal_NIs, int num_filler_nodes, 
-    std::vector<std::vector<int>> node_in_group
+    std::vector<std::vector<int>> node_in_group,
+    std::unordered_map<int, std::vector<int>> potential_collision_map
     ) {
 	CHECK_FLAT_CPU(init_pos);
 	CHECK_EVEN(init_pos);
@@ -73,7 +77,7 @@ at::Tensor greedy_legalization_forward(
 				xl, yl, xh, yh, site_width, row_height, num_bins_x, num_bins_y,
 				num_movable_nodes, num_terminal_NIs, num_filler_nodes);
 
-			greedyLegalizationLauncher<scalar_t>(db, node_in_group);
+			greedyLegalizationLauncher<scalar_t>(db, node_in_group, potential_collision_map);
 			// db.check_legality();
 		});
 	timer_stop = CPUTimer::getGlobaltime();

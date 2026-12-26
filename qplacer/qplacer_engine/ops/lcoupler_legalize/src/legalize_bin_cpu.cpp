@@ -1,3 +1,4 @@
+#include <limits>
 #include "lcoupler_legalize/src/function_cpu.h"
 
 QPLACER_BEGIN_NAMESPACE
@@ -174,11 +175,86 @@ void legalizeBinCPU(
         T beta,         // a parameter to tune space reserving 
         bool lr_flag,   // from left to right 
         int* num_unplaced_cells,
-        const std::vector<std::vector<int>> node_in_group
+        const std::vector<std::vector<int>>& node_in_group,
+        const std::unordered_map<int, std::vector<int>>& potential_collision_map
         ) 
 {
+    // Precompute O(1) edge-group collision lookup table when frequency awareness is enabled
+    const int num_groups = static_cast<int>(node_in_group.size());
+    const int num_cols = std::max(1, static_cast<int>(floorDiv((xh - xl), site_width)));
+    const int num_rows = std::max(1, blank_num_bins_y);
+    const bool freq_enabled = (num_groups > 0 && !potential_collision_map.empty());
+    std::vector<int> group_of_node;
+    std::vector<unsigned char> group_collides;
+    std::vector<unsigned char> has_group_collisions;
+
+    if (freq_enabled) {
+        int max_nid = 0;
+        for (int g = 0; g < num_groups; ++g) {
+            for (int nid : node_in_group[g]) {
+                if (nid > max_nid) max_nid = nid;
+            }
+        }
+        group_of_node.assign(max_nid + 1, -1);
+        for (int g = 0; g < num_groups; ++g) {
+            for (int nid : node_in_group[g]) {
+                if (nid >= 0) group_of_node[nid] = g;
+            }
+        }
+        group_collides.assign(static_cast<size_t>(num_groups) * num_groups, 0);
+        has_group_collisions.assign(num_groups, 0);
+        for (const auto& kv : potential_collision_map) {
+            int u = kv.first;
+            if (u < 0 || u > max_nid || group_of_node[u] < 0) continue;
+            int g1 = group_of_node[u];
+            for (int v : kv.second) {
+                if (v < 0 || v > max_nid || group_of_node[v] < 0) continue;
+                int g2 = group_of_node[v];
+                if (g1 != g2) {
+                    group_collides[static_cast<size_t>(g1) * num_groups + g2] = 1;
+                    group_collides[static_cast<size_t>(g2) * num_groups + g1] = 1;
+                    has_group_collisions[g1] = 1;
+                    has_group_collisions[g2] = 1;
+                }
+            }
+        }
+    }
 
     for (int i = 0; i < num_bins_x*num_bins_y; i += 1) {
+        std::vector<int> placed_group;
+        if (freq_enabled) {
+            placed_group.assign(static_cast<size_t>(num_rows) * num_cols, -1);
+        }
+        auto countCollisions = [&](int node_g, int gy, T target_xl, T cell_w) -> int {
+            if (node_g < 0 || !has_group_collisions[node_g]) return 0;
+            int gx0 = static_cast<int>(floorDiv((target_xl - xl), site_width));
+            int w_sites = std::max(1, static_cast<int>(ceilDiv(cell_w, site_width)));
+            int cnt = 0;
+            const size_t row_off = static_cast<size_t>(node_g) * num_groups;
+            // Left and right neighbors
+            if (gx0 - 1 >= 0 && gy >= 0 && gy < num_rows) {
+                int nb = placed_group[static_cast<size_t>(gy) * num_cols + (gx0 - 1)];
+                if (nb >= 0 && group_collides[row_off + nb]) ++cnt;
+            }
+            if (gx0 + w_sites < num_cols && gy >= 0 && gy < num_rows) {
+                int nb = placed_group[static_cast<size_t>(gy) * num_cols + (gx0 + w_sites)];
+                if (nb >= 0 && group_collides[row_off + nb]) ++cnt;
+            }
+            // Bottom and top neighbors
+            for (int dx = 0; dx < w_sites; ++dx) {
+                int gx = gx0 + dx;
+                if (gx < 0 || gx >= num_cols) continue;
+                if (gy - 1 >= 0) {
+                    int nb = placed_group[static_cast<size_t>(gy - 1) * num_cols + gx];
+                    if (nb >= 0 && group_collides[row_off + nb]) ++cnt;
+                }
+                if (gy + 1 < num_rows) {
+                    int nb = placed_group[static_cast<size_t>(gy + 1) * num_cols + gx];
+                    if (nb >= 0 && group_collides[row_off + nb]) ++cnt;
+                }
+            }
+            return cnt;
+        };
         int bin_id_x = i/num_bins_y; 
         int bin_id_y = i-bin_id_x*num_bins_y; 
         int blank_num_bins_per_bin = roundDiv(bin_size_y, blank_bin_size_y);
@@ -247,9 +323,15 @@ void legalizeBinCPU(
             int best_blank_bi[num_node_rows]; 
             std::fill(best_blank_bi, best_blank_bi+num_node_rows, -1); 
 
+            int best_collisions = std::numeric_limits<int>::max();
             T best_cost = xh-xl+yh-yl; 
             T best_xl = -1; 
             T best_yl = -1; 
+
+            const int node_g = (freq_enabled && node_id >= 0 && node_id < static_cast<int>(group_of_node.size()))
+                                   ? group_of_node[node_id]
+                                   : -1;
+            const bool node_freq_aware = (node_g >= 0 && has_group_collisions[node_g] != 0);
 
             checkBlanksCPU(bin_blanks, "check bin_blanks", false);
 
@@ -267,6 +349,7 @@ void legalizeBinCPU(
                     const std::vector<Blank<T> >& blanks = edge_touch_blanks.at(blank_bin_id); // edge_touch_blanks in this bin 
                     int row_best_blank_bi[num_node_rows]; 
                     std::fill(row_best_blank_bi, row_best_blank_bi+num_node_rows, -1); 
+                    int row_best_collisions = std::numeric_limits<int>::max();
                     T row_best_cost = xh-xl+yh-yl;
                     T row_best_xl = -1; 
                     T row_best_yl = -1; 
@@ -284,39 +367,61 @@ void legalizeBinCPU(
                         T intersect_blank_width = intersect_blank.xh-intersect_blank.xl;
                         // If the blank is able to put bin cell
                         if (intersect_blank_width >= width) {
-                            T target_xl = init_xl;  // compute displacement 
-                            T target_yl = blank.yl; 
-                            T beta = 4;             // allow tolerance to avoid more dead space 
-                            T tolerance = std::min(beta*width, intersect_blank_width/beta); 
-                            if (target_xl <= intersect_blank.xl + tolerance) {
-                                target_xl = intersect_blank.xl; 
-                            } else if (target_xl+width >= intersect_blank.xh - tolerance) {
-                                target_xl = (intersect_blank.xh-width);
-                            }
-                            T cost = fabs(target_xl-init_xl)+fabs(target_yl-init_yl); 
+                            if (node_freq_aware) {
+                                // Scan every aligned site in this touch blank to avoid colliding neighbors
+                                for (T cx = intersect_blank.xl; cx + width <= intersect_blank.xh + static_cast<T>(1e-6); cx += site_width) {
+                                    int coll = countCollisions(node_g, blank_bin_id_y, cx, width);
+                                    T cost = fabs(cx - init_xl) + fabs(blank.yl - init_yl);
+                                    T touched_edge_length = checkTouchedEdgeLengthCPU(blank_num_bins_y, blank_bin_id, cx, width, edge_places);
+                                    if (coll < row_best_collisions ||
+                                        (coll == row_best_collisions && touched_edge_length > best_touched_edge_length) ||
+                                        (coll == row_best_collisions && touched_edge_length == best_touched_edge_length && cost < row_best_cost)) {
+                                        std::copy(blank_index_offset, blank_index_offset+num_node_rows, row_best_blank_bi);
+                                        row_best_collisions = coll;
+                                        row_best_cost = cost;
+                                        best_touched_edge_length = touched_edge_length;
+                                        row_best_xl = cx;
+                                        row_best_yl = blank.yl;
+                                    }
+                                }
+                            } else {
+                                T target_xl = init_xl;  // compute displacement 
+                                T target_yl = blank.yl; 
+                                T beta = 4;             // allow tolerance to avoid more dead space 
+                                T tolerance = std::min(beta*width, intersect_blank_width/beta); 
+                                if (target_xl <= intersect_blank.xl + tolerance) {
+                                    target_xl = intersect_blank.xl; 
+                                } else if (target_xl+width >= intersect_blank.xh - tolerance) {
+                                    target_xl = (intersect_blank.xh-width);
+                                }
+                                T cost = fabs(target_xl-init_xl)+fabs(target_yl-init_yl); 
 
-                            T touched_edge_length = checkTouchedEdgeLengthCPU(blank_num_bins_y, blank_bin_id, target_xl, width, edge_places);
+                                T touched_edge_length = checkTouchedEdgeLengthCPU(blank_num_bins_y, blank_bin_id, target_xl, width, edge_places);
 
-                            // update best_touched_edge_length and best cost 
-                            if (touched_edge_length > best_touched_edge_length){
-                                std::copy(blank_index_offset, blank_index_offset+num_node_rows, row_best_blank_bi); 
-                                row_best_cost = cost; 
-                                best_touched_edge_length = touched_edge_length;
-                                row_best_xl = target_xl; 
-                                row_best_yl = target_yl;
-                            } else if (touched_edge_length == best_touched_edge_length){
-                                if (cost < row_best_cost) {
+                                // update best_touched_edge_length and best cost 
+                                if (touched_edge_length > best_touched_edge_length){
                                     std::copy(blank_index_offset, blank_index_offset+num_node_rows, row_best_blank_bi); 
+                                    row_best_collisions = 0;
                                     row_best_cost = cost; 
+                                    best_touched_edge_length = touched_edge_length;
                                     row_best_xl = target_xl; 
-                                    row_best_yl = target_yl; 
+                                    row_best_yl = target_yl;
+                                } else if (touched_edge_length == best_touched_edge_length){
+                                    if (cost < row_best_cost) {
+                                        std::copy(blank_index_offset, blank_index_offset+num_node_rows, row_best_blank_bi); 
+                                        row_best_collisions = 0;
+                                        row_best_cost = cost; 
+                                        row_best_xl = target_xl; 
+                                        row_best_yl = target_yl; 
+                                    }
                                 }
                             }
-
                         }
                     }
 
-                    if (row_best_cost < best_cost) {
+                    if (row_best_xl >= 0 &&
+                        (row_best_collisions < best_collisions ||
+                         (row_best_collisions == best_collisions && row_best_cost < best_cost))) {
                         // covert bi in edge_touch_blanks to bin_blanks
                         std::vector<Blank<T> >& blanks = bin_blanks.at(blank_bin_id_y); 
                         bool converted = false;
@@ -332,6 +437,7 @@ void legalizeBinCPU(
 
                         best_blank_bin_id_y = blank_bin_id_y; 
                         std::copy(row_best_blank_bi, row_best_blank_bi+num_node_rows, best_blank_bi);
+                        best_collisions = row_best_collisions;
                         best_cost = row_best_cost; 
                         best_xl = row_best_xl; 
                         best_yl = row_best_yl; 
@@ -360,6 +466,7 @@ void legalizeBinCPU(
                     const std::vector<Blank<T> >& blanks = bin_blanks.at(blank_bin_id); // blanks in this bin 
                     int row_best_blank_bi[num_node_rows]; 
                     std::fill(row_best_blank_bi, row_best_blank_bi+num_node_rows, -1); 
+                    int row_best_collisions = std::numeric_limits<int>::max();
                     T row_best_cost = xh-xl+yh-yl;
                     T row_best_xl = -1; 
                     T row_best_yl = -1; 
@@ -398,28 +505,73 @@ void legalizeBinCPU(
                             T intersect_blank_width = intersect_blank.xh-intersect_blank.xl;
                             // If the blank is able to put bin cell
                             if (intersect_blank_width >= width) {
-                                // compute displacement 
-                                T target_xl = init_xl; 
-                                T target_yl = blank.yl; 
-                                // allow tolerance to avoid more dead space 
-                                T beta = 4; 
-                                T tolerance = std::min(beta*width, intersect_blank_width/beta); 
-                                if (target_xl <= intersect_blank.xl + tolerance) {
-                                    target_xl = intersect_blank.xl; 
-                                } else if (target_xl+width >= intersect_blank.xh - tolerance) {
-                                    target_xl = (intersect_blank.xh-width);
-                                }
-                                T cost = fabs(target_xl-init_xl)+fabs(target_yl-init_yl); 
-                                // std::cout << "target_xl: " << target_xl << ", target_yl: " << target_yl << " | Cost: " << cost << std::endl;
-                                
-                                // update best cost 
-                                if (cost < row_best_cost) {
-                                    std::copy(blank_index_offset, blank_index_offset+num_node_rows, row_best_blank_bi); 
-                                    row_best_cost = cost; 
-                                    row_best_xl = target_xl; 
-                                    row_best_yl = target_yl; 
-                                } else {  
-                                    search_flag = false; // early exit since we iterate within rows from left to right
+                                T target_yl = blank.yl;
+                                if (node_freq_aware) {
+                                    // Avoid edge-snapping into colliding neighbors: start from clamped init_xl and expand outward
+                                    T min_x = intersect_blank.xl;
+                                    T max_x = intersect_blank.xh - width;
+                                    T center_x = std::min(max_x, std::max(min_x, init_xl));
+                                    center_x = floorDiv((center_x - xl), site_width) * site_width + xl;
+                                    center_x = std::min(max_x, std::max(min_x, center_x));
+
+                                    int blk_best_coll = countCollisions(node_g, blank_bin_id_y, center_x, width);
+                                    T blk_best_xl = center_x;
+                                    T blk_best_cost = fabs(center_x - init_xl) + fabs(target_yl - init_yl);
+
+                                    if (blk_best_coll > 0) {
+                                        int max_steps = static_cast<int>(ceilDiv(max_x - min_x, site_width));
+                                        for (int step = 1; step <= max_steps; ++step) {
+                                            bool found_zero = false;
+                                            T cand[2] = {center_x - step * site_width, center_x + step * site_width};
+                                            for (int d = 0; d < 2; ++d) {
+                                                T cx = cand[d];
+                                                if (cx < min_x - static_cast<T>(1e-6) || cx > max_x + static_cast<T>(1e-6)) continue;
+                                                int coll = countCollisions(node_g, blank_bin_id_y, cx, width);
+                                                T cost = fabs(cx - init_xl) + fabs(target_yl - init_yl);
+                                                if (coll < blk_best_coll || (coll == blk_best_coll && cost < blk_best_cost)) {
+                                                    blk_best_coll = coll;
+                                                    blk_best_xl = cx;
+                                                    blk_best_cost = cost;
+                                                }
+                                                if (coll == 0) found_zero = true;
+                                            }
+                                            if (found_zero) break;
+                                        }
+                                    }
+
+                                    if (blk_best_coll < row_best_collisions ||
+                                        (blk_best_coll == row_best_collisions && blk_best_cost < row_best_cost)) {
+                                        std::copy(blank_index_offset, blank_index_offset+num_node_rows, row_best_blank_bi);
+                                        row_best_collisions = blk_best_coll;
+                                        row_best_cost = blk_best_cost;
+                                        row_best_xl = blk_best_xl;
+                                        row_best_yl = target_yl;
+                                    } else if (row_best_collisions == 0 && intersect_blank.xl > init_xl) {
+                                        search_flag = false;
+                                    }
+                                } else {
+                                    // compute displacement 
+                                    T target_xl = init_xl; 
+                                    // allow tolerance to avoid more dead space 
+                                    T beta = 4; 
+                                    T tolerance = std::min(beta*width, intersect_blank_width/beta); 
+                                    if (target_xl <= intersect_blank.xl + tolerance) {
+                                        target_xl = intersect_blank.xl; 
+                                    } else if (target_xl+width >= intersect_blank.xh - tolerance) {
+                                        target_xl = (intersect_blank.xh-width);
+                                    }
+                                    T cost = fabs(target_xl-init_xl)+fabs(target_yl-init_yl); 
+                                    
+                                    // update best cost 
+                                    if (cost < row_best_cost) {
+                                        std::copy(blank_index_offset, blank_index_offset+num_node_rows, row_best_blank_bi); 
+                                        row_best_collisions = 0;
+                                        row_best_cost = cost; 
+                                        row_best_xl = target_xl; 
+                                        row_best_yl = target_yl; 
+                                    } else {  
+                                        search_flag = false; // early exit since we iterate within rows from left to right
+                                    }
                                 }
                             } else { // not found 
                                 break; 
@@ -431,13 +583,16 @@ void legalizeBinCPU(
                         }
                     }
 
-                    if (row_best_cost < best_cost) {
+                    if (row_best_xl >= 0 &&
+                        (row_best_collisions < best_collisions ||
+                         (row_best_collisions == best_collisions && row_best_cost < best_cost))) {
                         best_blank_bin_id_y = blank_bin_id_y; 
                         std::copy(row_best_blank_bi, row_best_blank_bi+num_node_rows, best_blank_bi);
+                        best_collisions = row_best_collisions;
                         best_cost = row_best_cost; 
                         best_xl = row_best_xl; 
                         best_yl = row_best_yl; 
-                    } else if (best_cost+row_height < bin_id_offset_y*row_height) {
+                    } else if (best_collisions == 0 && best_cost+row_height < std::abs(bin_id_offset_y)*row_height) {
                         break;  // early exit since we iterate from close row to far-away row 
                     }
                 }
@@ -448,6 +603,20 @@ void legalizeBinCPU(
                 counter++;
                 x[node_id] = best_xl; 
                 y[node_id] = best_yl; 
+                if (freq_enabled && node_g >= 0) {
+                    int gx0 = static_cast<int>(floorDiv((best_xl - xl), site_width));
+                    int w_sites = std::max(1, static_cast<int>(ceilDiv(width, site_width)));
+                    for (int row_offset = 0; row_offset < num_node_rows; ++row_offset) {
+                        int gy = best_blank_bin_id_y + row_offset;
+                        if (gy < 0 || gy >= num_rows) continue;
+                        for (int dx = 0; dx < w_sites; ++dx) {
+                            int gx = gx0 + dx;
+                            if (gx >= 0 && gx < num_cols) {
+                                placed_group[static_cast<size_t>(gy) * num_cols + gx] = node_g;
+                            }
+                        }
+                    }
+                }
                 // update cell position and blank 
                 for (int row_offset = 0; row_offset < num_node_rows; ++row_offset) {
                     qplacerAssert(best_blank_bi[row_offset] >= 0); 
@@ -610,7 +779,8 @@ void instantiateLegalizeBinCPU(
     float beta, // a parameter to tune space reserving 
     bool lr_flag, // from left to right 
     int* num_unplaced_cells,
-    const std::vector<std::vector<int>> node_in_group
+    const std::vector<std::vector<int>>& node_in_group,
+    const std::unordered_map<int, std::vector<int>>& potential_collision_map
     ) {
     legalizeBinCPU(
         init_x, init_y, 
@@ -626,7 +796,8 @@ void instantiateLegalizeBinCPU(
         beta, 
         lr_flag,  
         num_unplaced_cells, 
-        node_in_group
+        node_in_group,
+        potential_collision_map
     );
 }
 
@@ -644,7 +815,8 @@ void instantiateLegalizeBinCPU(
     double beta, // a parameter to tune space reserving 
     bool lr_flag, // from left to right 
     int* num_unplaced_cells,
-    const std::vector<std::vector<int>> node_in_group
+    const std::vector<std::vector<int>>& node_in_group,
+    const std::unordered_map<int, std::vector<int>>& potential_collision_map
     ) {
     legalizeBinCPU(
         init_x, init_y, 
@@ -660,7 +832,8 @@ void instantiateLegalizeBinCPU(
         beta, 
         lr_flag, 
         num_unplaced_cells,
-        node_in_group
+        node_in_group,
+        potential_collision_map
     );
 }
 

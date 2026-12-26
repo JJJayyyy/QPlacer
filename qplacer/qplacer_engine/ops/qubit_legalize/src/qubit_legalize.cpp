@@ -460,23 +460,55 @@ bool qubitLegalizationLauncher(LegalizationDB<T> db) {
     }
   }
 
-  // store the best legalization solution found
+  // store the best overlap-legal solution found (preferring fewer touching pairs, then lower displacement)
   std::vector<T> best_x(qubits.size());
   std::vector<T> best_y(qubits.size());
+  bool has_best_legal = false;
+  int best_touches = std::numeric_limits<int>::max();
   QubitLegalizeStats<T> best_displace;
   best_displace.total_displace = std::numeric_limits<T>::max();
   best_displace.max_displace = std::numeric_limits<T>::max();
   best_displace.total_weighted_displace = std::numeric_limits<T>::max();
   best_displace.max_weighted_displace = std::numeric_limits<T>::max();
 
-  // update current best solution
-  auto update_best = [&](bool legal, const QubitLegalizeStats<T>& displace) {
-    if (legal && displace.total_displace < best_displace.total_displace) {
+  auto align_qubits = [&]() {
+    for (unsigned int i = 0, ie = qubits.size(); i < ie; ++i) {
+      int node_id = qubits[i];
+      db.x[node_id] = db.align2site(db.x[node_id], db.node_size_x[node_id]);
+      db.y[node_id] = db.align2row(db.y[node_id], db.node_size_y[node_id]);
+    }
+  };
+
+  auto count_qubit_touches = [&]() -> int {
+    int touches = 0;
+    for (unsigned int i = 0, ie = qubits.size(); i < ie; ++i) {
+      int id1 = qubits[i];
+      T xl1 = db.x[id1], yl1 = db.y[id1];
+      T xh1 = xl1 + db.node_size_x[id1], yh1 = yl1 + db.node_size_y[id1];
+      for (unsigned int j = i + 1; j < ie; ++j) {
+        int id2 = qubits[j];
+        T xl2 = db.x[id2], yl2 = db.y[id2];
+        T xh2 = xl2 + db.node_size_x[id2], yh2 = yl2 + db.node_size_y[id2];
+        if (std::min(xh1, xh2) > std::max(xl1, xl2) - db.site_width &&
+            std::min(yh1, yh2) > std::max(yl1, yl2) - db.site_width) {
+          ++touches;
+        }
+      }
+    }
+    return touches;
+  };
+
+  auto update_best = [&](bool is_legal, int touches, const QubitLegalizeStats<T>& displace) {
+    if (!is_legal) return;
+    if (!has_best_legal || touches < best_touches ||
+        (touches == best_touches && displace.total_displace < best_displace.total_displace)) {
       for (unsigned int i = 0, ie = qubits.size(); i < ie; ++i) {
         int qubit_id = qubits[i];
         best_x[i] = db.x[qubit_id];
         best_y[i] = db.y[qubit_id];
       }
+      has_best_legal = true;
+      best_touches = touches;
       best_displace = displace;
     }
   };
@@ -491,33 +523,65 @@ bool qubitLegalizationLauncher(LegalizationDB<T> db) {
       displace.total_displace, displace.max_displace,
       displace.total_weighted_displace, displace.max_weighted_displace);
 
+  // Save rough-legalized positions so each spacing attempt starts from a clean state
+  std::vector<T> rough_x(qubits.size());
+  std::vector<T> rough_y(qubits.size());
+  for (unsigned int i = 0, ie = qubits.size(); i < ie; ++i) {
+    rough_x[i] = db.x[qubits[i]];
+    rough_y[i] = db.y[qubits[i]];
+  }
+
+  auto restore_rough = [&]() {
+    for (unsigned int i = 0, ie = qubits.size(); i < ie; ++i) {
+      db.x[qubits[i]] = rough_x[i];
+      db.y[qubits[i]] = rough_y[i];
+    }
+  };
+
   bool touch_legal = false;
   bool legal = false;
 
-  // start from 2 site_width iterative minimize spacing
-  for (int num_spacing=2; num_spacing>=1; num_spacing--){
+  // Try LP legalization from larger spacing (2 sites) down to 0 sites
+  for (int num_spacing = 2; num_spacing >= 0; --num_spacing) {
+    restore_rough();
     lpLegalizeGraphLauncher(db, qubits, fixed_qubits, num_spacing);
+    align_qubits();
     displace = compute_displace(db, qubits);
     qplacerPrint(
         kINFO, "Qubit (lpGraph) num_spacing %d, total %g, max %g, weighted total %g, max %g\n",
         num_spacing,
         displace.total_displace, displace.max_displace,
         displace.total_weighted_displace, displace.max_weighted_displace);
-    legal = check_qubit_legality_touch(db, qubits, true);
-    if (touch_legal){
+    touch_legal = check_qubit_legality_touch(db, qubits, true);
+    if (touch_legal) {
+      update_best(true, 0, displace);
       legal = true;
       break;
-    } else if (num_spacing == 1 && !touch_legal){
-      legal = check_qubit_legality(db, qubits, true);
+    }
+    bool overlap_legal = check_qubit_legality(db, qubits, true);
+    if (overlap_legal) {
+      update_best(true, count_qubit_touches(), displace);
     }
   }
 
-  qplacerPrint(kINFO, "Align qubits to site and rows\n");
-  // align the lower left corner to row and site
-  for (unsigned int i = 0, ie = qubits.size(); i < ie; ++i) {
-    int node_id = qubits[i];
-    db.x[node_id] = db.align2site(db.x[node_id], db.node_size_x[node_id]);
-    db.y[node_id] = db.align2row(db.y[node_id], db.node_size_y[node_id]);
+  // Fallback to Hannan grid legalization if LP could not find an overlap-free solution
+  if (!has_best_legal) {
+    qplacerPrint(kWARN, "LP qubit legalization had overlaps; falling back to Hannan legalization\n");
+    restore_rough();
+    hannanLegalizeLauncher(db, qubits, fixed_qubits, 10);
+    align_qubits();
+    displace = compute_displace(db, qubits);
+    bool overlap_legal = check_qubit_legality(db, qubits, true);
+    if (overlap_legal) {
+      update_best(true, count_qubit_touches(), displace);
+    }
+  }
+
+  if (has_best_legal) {
+    for (unsigned int i = 0, ie = qubits.size(); i < ie; ++i) {
+      db.x[qubits[i]] = best_x[i];
+      db.y[qubits[i]] = best_y[i];
+    }
   }
 
   legal = check_qubit_legality(db, qubits, false);

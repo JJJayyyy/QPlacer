@@ -1,16 +1,15 @@
 ##
-# @file   freq_electric_potential.py
+# @file   frequency_repulsion.py
 # @author Junyao Zhang
 # @date   Oct 2023
-# @brief  electric potential according to particle repulse force
+# @brief  Smooth 2D frequency repulsion potential between colliding components
 #
 
+import logging
 import time
 import torch
 from torch import nn
 from torch.autograd import Function
-from torch.nn import functional as F
-import logging
 
 import operators.qplacement.ops.frequency_repulsion.frequency_repulsion_cpp as frequency_repulsion_cpp
 
@@ -20,74 +19,59 @@ logger = logging.getLogger(__name__)
 
 class FrequencyRepulsionFunction(Function):
     """
-    @brief compute electric repulsion force
+    @brief Compute smooth 2D frequency repulsion potential and exact analytical gradient
     """
     @staticmethod
     def forward(
         ctx,
         pos,
-        node_size_x, 
+        node_size_x,
         node_size_y,
         potential_collision_map,
         num_movable_nodes,
         num_filler_nodes,
-        qubit_dist_threhold_x, 
-        qubit_dist_threhold_y,
-        coupler_dist_threhold_x, 
-        coupler_dist_threhold_y, 
+        cutoff_x,
+        cutoff_y,
     ):
         tt = time.time()
-        ctx.pos = pos
-        ctx.potential_collision_map = potential_collision_map
-        ctx.num_movable_nodes = num_movable_nodes
-        ctx.num_filler_nodes = num_filler_nodes
-        ctx.qubit_dist_threhold_x = qubit_dist_threhold_x
-        ctx.qubit_dist_threhold_y = qubit_dist_threhold_y
-        ctx.coupler_dist_threhold_x = coupler_dist_threhold_x
-        ctx.coupler_dist_threhold_y = coupler_dist_threhold_y
-
-
+        num_nodes = pos.numel() // 2
         if pos.is_cuda:
             torch.cuda.synchronize()
 
-        energy = torch.zeros_like(ctx.pos)
-        epsilon = 1e-2
-        # force_ratio = 0.01
-        force_ratio = 0.5
-        energy = frequency_repulsion_cpp.frequency_repulsion(
-            ctx.pos,
-            node_size_x,
-            node_size_y,
-            ctx.potential_collision_map,
-            ctx.qubit_dist_threhold_x,
-            ctx.qubit_dist_threhold_y,
+        epsilon = 1e-3
+        force_ratio = 1.0
+        pos_cpu = pos.detach().cpu() if pos.is_cuda else pos.detach()
+        nsx_cpu = node_size_x.detach().cpu() if node_size_x.is_cuda else node_size_x.detach()
+        nsy_cpu = node_size_y.detach().cpu() if node_size_y.is_cuda else node_size_y.detach()
+
+        energy, grad = frequency_repulsion_cpp.frequency_repulsion(
+            pos_cpu,
+            nsx_cpu,
+            nsy_cpu,
+            potential_collision_map,
+            cutoff_x,
+            cutoff_y,
             force_ratio,
             epsilon,
-            ctx.num_movable_nodes,
+            num_nodes,
         )
 
-        abs_sum_energy = torch.sum(torch.abs(energy))
-        ctx.energy = energy
-        ctx.sum_energy = abs_sum_energy
+        if pos.is_cuda:
+            energy = energy.to(pos.device)
+            grad = grad.to(pos.device)
 
-        # print(f'repulsion energy {energy.shape}: {energy}')
-        # print(f'repulsion energy abs sum: {abs_sum_energy}')
-        logger.debug("frequency repulsion forward %.3f ms" % ((time.time()-tt)*1000))
-        return abs_sum_energy
-
+        ctx.grad = grad
+        logger.debug("frequency repulsion forward %.3f ms" % ((time.time() - tt) * 1000))
+        return energy.squeeze(0)
 
     @staticmethod
-    def backward(ctx, grad_pos):
+    def backward(ctx, grad_output):
         tt = time.time()
-        output = ctx.energy * grad_pos
-        if grad_pos.is_cuda:
+        output = ctx.grad * grad_output
+        if grad_output.is_cuda:
             torch.cuda.synchronize()
-        logger.debug("frequency force backward %.3f ms" % ((time.time() - tt) * 1000))
-        return output, None, None, None, None, None, None, None, None, None
-
-
-
-
+        logger.debug("frequency repulsion backward %.3f ms" % ((time.time() - tt) * 1000))
+        return output, None, None, None, None, None, None, None
 
 
 class FrequencyRepulsion(nn.Module):
@@ -106,10 +90,8 @@ class FrequencyRepulsion(nn.Module):
         coupler_dist_threhold_x=None,
         coupler_dist_threhold_y=None,
         placedb=None,
-        ):
-        """
-        @brief initialization
-        """
+        cutoff_sites=4.0,
+    ):
         super(FrequencyRepulsion, self).__init__()
         self.placedb = placedb
         self.node_size_x = node_size_x
@@ -117,20 +99,20 @@ class FrequencyRepulsion(nn.Module):
         self.num_movable_nodes = num_movable_nodes
         self.num_filler_nodes = num_filler_nodes
         self.potential_collision_map = potential_collision_map
-        self.qubit_dist_threhold_x = qubit_dist_threhold_x
-        self.qubit_dist_threhold_y = qubit_dist_threhold_y
-        self.coupler_dist_threhold_x = coupler_dist_threhold_x
-        self.coupler_dist_threhold_y = coupler_dist_threhold_y
-
+        # Cutoff margin in scaled grid (site) units; defaults to 4.0 sites
+        site_w = float(placedb.site_width) if placedb is not None else 1.0
+        row_h = float(placedb.row_height) if placedb is not None else 1.0
+        self.cutoff_x = cutoff_sites * site_w
+        self.cutoff_y = cutoff_sites * row_h
 
     def forward(self, pos):
         return FrequencyRepulsionFunction.apply(
             pos,
-            self.node_size_x, self.node_size_y, 
+            self.node_size_x,
+            self.node_size_y,
             self.potential_collision_map,
-            self.num_movable_nodes, self.num_filler_nodes,
-            self.qubit_dist_threhold_x, self.qubit_dist_threhold_y,
-            self.coupler_dist_threhold_x, self.coupler_dist_threhold_y, 
-            )
-
-
+            self.num_movable_nodes,
+            self.num_filler_nodes,
+            self.cutoff_x,
+            self.cutoff_y,
+        )

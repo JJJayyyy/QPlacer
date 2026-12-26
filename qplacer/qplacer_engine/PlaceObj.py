@@ -696,10 +696,10 @@ class PlaceObj(nn.Module):
 
         frequency_repulsion = self.op_collections.frequency_repulsion_op(self.data_collections.pos[0])
         ### record initial frequency repulsion
-        self.init_density = frequency_repulsion.data.clone()
+        self.init_frequency_repulsion = frequency_repulsion.data.clone()
         frequency_repulsion.backward()
         repulsion_grad_norm = self.data_collections.pos[0].grad.norm(p=1)
-        grad_norm_ratio = wirelength_grad_norm / repulsion_grad_norm
+        grad_norm_ratio = wirelength_grad_norm / (repulsion_grad_norm + 1e-12)
 
         self.frequency_repulsion_weight = torch.tensor(
             [params.frequency_density_weight * grad_norm_ratio * 1],

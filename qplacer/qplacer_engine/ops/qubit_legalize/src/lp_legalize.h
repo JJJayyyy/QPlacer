@@ -28,7 +28,7 @@ struct NodeAttribute
 
 template <typename T>
 void longestPathLegalizeLauncher(LegalizationDB<T> db, const std::vector<int>& qubits, const std::vector<int>& fixed_qubits, 
-        std::array<lemon::ListDigraph, 2>& cg, unsigned int& source, unsigned int& terminal)
+        std::array<lemon::ListDigraph, 2>& cg, unsigned int& source, unsigned int& terminal, T min_spacing = 0)
 {
     typedef lemon::ListDigraph lemon_graph_type; 
     unsigned int num_fixed_nodes = fixed_qubits.size(); 
@@ -66,16 +66,16 @@ void longestPathLegalizeLauncher(LegalizationDB<T> db, const std::vector<int>& q
             attr.cost[kY] = 0; 
             attr.demand[kX] = std::numeric_limits<T>::lowest(); 
             attr.demand[kY] = std::numeric_limits<T>::lowest();  
-            attr.require[kX] = db.xh; 
-            attr.require[kY] = db.yh; 
+            attr.require[kX] = db.xh + min_spacing; 
+            attr.require[kY] = db.yh + min_spacing; 
             attr.pos[kX] = db.xh; 
             attr.pos[kY] = db.yh; 
         }
         else if (i < qubits.size()) // movable qubits 
         {
             int node_id = qubits[i];
-            attr.cost[kX] = db.node_size_x[node_id];
-            attr.cost[kY] = db.node_size_y[node_id];
+            attr.cost[kX] = db.node_size_x[node_id] + min_spacing;
+            attr.cost[kY] = db.node_size_y[node_id] + min_spacing;
             attr.demand[kX] = std::numeric_limits<T>::lowest(); 
             attr.demand[kY] = std::numeric_limits<T>::lowest();  
             attr.require[kX] = std::numeric_limits<T>::max(); 
@@ -551,7 +551,8 @@ void lpLegalizeGraphLauncher(LegalizationDB<T> db,
     std::array<lemon_graph_type, 2> cg; 
     unsigned int source = std::numeric_limits<unsigned int>::max();
     unsigned int terminal = std::numeric_limits<unsigned int>::max();
-    longestPathLegalizeLauncher(db, qubits, fixed_qubits, cg, source, terminal);
+    T min_spacing = num_spacing * db.site_width; /// minimum spacing
+    longestPathLegalizeLauncher(db, qubits, fixed_qubits, cg, source, terminal, min_spacing);
 
     char buf[64];
     // two linear programming models represent horizontal and vertical constraint graphs
@@ -591,8 +592,6 @@ void lpLegalizeGraphLauncher(LegalizationDB<T> db,
         model_hcg.addVariable(0, db.xh, limbo::solvers::CONTINUOUS, buf);
         model_vcg.addVariable(0, db.yh, limbo::solvers::CONTINUOUS, buf);
     }
-
-    T min_spacing = num_spacing * db.site_width; /// minimum spacing
 
     for (int xy = 0; xy < 2; ++xy)
     {

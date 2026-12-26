@@ -1,6 +1,8 @@
 #ifndef QPLACER_LEGALIZE_FUNCTION_CPU_H
 #define QPLACER_LEGALIZE_FUNCTION_CPU_H
 
+#include <unordered_map>
+#include <vector>
 #include "utility/src/torch.h"
 #include "utility/src/utils.h"
 // database dependency
@@ -27,7 +29,8 @@ void legalizeBinCPU(
     T beta,        // a parameter to tune space reserving
     bool lr_flag,  // from left to right
     int* num_unplaced_cells,
-    const std::vector<std::vector<int>> node_in_group
+    const std::vector<std::vector<int>>& node_in_group,
+    const std::unordered_map<int, std::vector<int>>& potential_collision_map
     );
 
 template <typename T>
@@ -38,7 +41,8 @@ int greedyLegalizationCPU(const LegalizationDB<T>& db, const T* init_x,
                           const T site_width, const T row_height,
                           int num_bins_x, int num_bins_y, const int num_nodes,
                           const int num_movable_nodes, 
-                          const std::vector<std::vector<int>> node_in_group
+                          const std::vector<std::vector<int>>& node_in_group,
+                          const std::unordered_map<int, std::vector<int>>& potential_collision_map
                           );
 
 QPLACER_END_NAMESPACE
