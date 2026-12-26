@@ -151,12 +151,13 @@ def frequency_detailed_place(pos, placedb, params, max_radius=12):
 
     orig_pos = dict(grid_pos)
     init_collisions = sum(cell_collisions(n, *grid_pos[n]) for n in movable_wireblks) // 2
-    if init_collisions == 0:
+    has_fragmented = any(group_components(gid) > 1 for gid in range(len(groups)))
+    if init_collisions == 0 and not has_fragmented:
         return pos
 
     moves, swaps = 0, 0
     # Phase 1: strictly preserve coupler connectivity; Phase 2: fallback for stubborn collisions
-    for strict_conn in (True, False):
+    for strict_conn in ((True, False) if init_collisions > 0 else ()):
         for _ in range(25):
             improved = False
             colliding = [n for n in movable_wireblks if cell_collisions(n, *grid_pos[n]) > 0]
@@ -256,9 +257,10 @@ def frequency_detailed_place(pos, placedb, params, max_radius=12):
             if not improved:
                 break
 
-    # Phase 3: reconnect any fragmented coupler pieces into 0-collision empty slots adjacent to their main component
+    # Phase 3: reconnect fragmented coupler pieces via 0-collision empty moves or connectivity-preserving 1-swaps
     reconn = 0
-    for _ in range(5):
+    reconn_swaps = 0
+    for _ in range(8):
         moved_any = False
         for gid, grp in enumerate(groups):
             if group_components(gid) <= 1:
@@ -308,18 +310,65 @@ def frequency_detailed_place(pos, placedb, params, max_radius=12):
                         main_set.add((tx, ty))
                         reconn += 1
                         moved_any = True
+                        continue
+
+                    # Fallback: 0-collision 1-swap with a neighbor of main_set that strictly reduces components
+                    cur_comp_n = group_components(gid)
+                    cset_n = collider_sets.get(nid, set())
+                    best_swap = None
+                    px, py = pt
+                    for mx, my in main_set:
+                        for dx, dy in _DIRS:
+                            tx, ty = mx + dx, my + dy
+                            if not (min_gx <= tx <= max_gx and min_gy <= ty <= max_gy):
+                                continue
+                            target = occ.get((tx, ty))
+                            if target is None or target < 0 or target == nid:
+                                continue
+                            gid_t = node_to_group.get(target)
+                            if gid_t == gid:
+                                continue
+                            # Require 0 collisions after swap
+                            if abs(tx - px) + abs(ty - py) == 1 and target in cset_n:
+                                continue
+                            if (
+                                cell_collisions(nid, tx, ty, ignore=target) > 0
+                                or cell_collisions(target, px, py, ignore=nid) > 0
+                            ):
+                                continue
+                            # Do not increase target group's components, and strictly reduce our own
+                            cur_comp_t = group_components(gid_t)
+                            if group_components(gid_t, {target: (px, py)}) > cur_comp_t:
+                                continue
+                            if group_components(gid, {nid: (tx, ty)}) >= cur_comp_n:
+                                continue
+                            tox, toy = orig_pos[target]
+                            d = abs(tx - ox) + abs(ty - oy) + abs(px - tox) + abs(py - toy)
+                            if best_swap is None or d < best_swap[0]:
+                                best_swap = (d, target, tx, ty)
+
+                    if best_swap is not None:
+                        _, target, tx, ty = best_swap
+                        occ[pt] = target
+                        occ[(tx, ty)] = nid
+                        grid_pos[nid] = (tx, ty)
+                        grid_pos[target] = pt
+                        main_set.add((tx, ty))
+                        reconn_swaps += 1
+                        moved_any = True
         if not moved_any:
             break
 
     final_collisions = sum(cell_collisions(n, *grid_pos[n]) for n in movable_wireblks) // 2
     elapsed_ms = (time.time() - t0) * 1000.0
     logging.info(
-        "Frequency detailed placement: collisions %d -> %d (moves=%d, swaps=%d, reconn=%d) in %.1f ms",
+        "Frequency detailed placement: collisions %d -> %d (moves=%d, swaps=%d, reconn=%d, reconn_swaps=%d) in %.1f ms",
         init_collisions,
         final_collisions,
         moves,
         swaps,
         reconn,
+        reconn_swaps,
         elapsed_ms,
     )
 

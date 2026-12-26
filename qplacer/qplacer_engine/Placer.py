@@ -59,9 +59,13 @@ if __name__ == "__main__":
 
     args = sys.argv[1:]
     force_cpu = False
+    disable_dp = False
     if '--cpu' in args:
         force_cpu = True
         args = [a for a in args if a != '--cpu']
+    if '--no-dp' in args:
+        disable_dp = True
+        args = [a for a in args if a != '--no-dp']
 
     if len(args) == 0 or '-h' in args or '--help' in args:
         params.printHelp()
@@ -74,6 +78,8 @@ if __name__ == "__main__":
     params.load(args[0])
     if force_cpu:
         params.gpu = 0
+    if disable_dp:
+        params.frequency_dp_flag = 0
     os.environ["OMP_NUM_THREADS"] = "%d" % (params.num_threads)
 
     tt = time.time()

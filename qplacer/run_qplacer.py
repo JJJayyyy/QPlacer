@@ -26,7 +26,7 @@ DEFAULT_SUBSTRATE_AREA = {
     'hummingbird': (16000, 14000),
     'eagle': (24000, 20400),
     'Aspen-11': (12000, 12000),
-    'Aspen-M': (16000, 16000),
+    'Aspen-M': (18000, 18000),
     'xtree-5': (6000, 6000),
     'xtree-17': (10000, 10000),
     'xtree-53': (14000, 14000),
@@ -37,20 +37,24 @@ def _align_to_step(value, step):
     return int(math.ceil(value / step) * step)
 
 
-def run_placer(json_path, force_cpu=False, gpu_override=None, no_plot=False):
-    if gpu_override is not None or no_plot:
+def run_placer(json_path, force_cpu=False, gpu_override=None, no_plot=False, no_dp=False):
+    if gpu_override is not None or no_plot or no_dp:
         with open(json_path, 'r') as f:
             cfg = json.load(f)
         if gpu_override is not None:
             cfg['gpu'] = gpu_override
         if no_plot:
             cfg['plot_flag'] = 0
+        if no_dp:
+            cfg['frequency_dp_flag'] = 0
         with open(json_path, 'w') as f:
             json.dump(cfg, f, indent=4)
 
     cmd = [sys.executable, os.path.join(ROOT_DIR, 'qplacer_engine', 'Placer.py'), json_path]
     if force_cpu:
         cmd.append('--cpu')
+    if no_dp:
+        cmd.append('--no-dp')
     subprocess.run(cmd, cwd=ROOT_DIR, check=True)
 
 
@@ -105,6 +109,8 @@ def main():
     parser.add_argument('--gpu', action='store_true', help='Request CUDA GPU acceleration')
     parser.add_argument('--cpu', action='store_true', help='Force CPU execution')
     parser.add_argument('--no-plot', action='store_true', help='Disable intermediate layout PNG plotting')
+    parser.add_argument('--no-dp', action='store_true',
+                        help='Disable post-legalization frequency detailed placement (pure GP -> LG)')
     parser.add_argument('--skip-gen', action='store_true', help='Skip benchmark generation and reuse existing JSON')
     args = parser.parse_args()
 
@@ -140,7 +146,7 @@ def main():
         gen(topology=args.topology, substrate_area=substrate_area)
 
     print(f"\n=== [2/3] Running QPlacer: {qplacer_json} ===", flush=True)
-    run_placer(qplacer_json, force_cpu=args.cpu, gpu_override=gpu_override, no_plot=args.no_plot)
+    run_placer(qplacer_json, force_cpu=args.cpu, gpu_override=gpu_override, no_plot=args.no_plot, no_dp=args.no_dp)
 
     # 2. Optional Classical baseline sharing the exact same frequency assignment
     classic_suffix = f'{args.suffix}_classical'
@@ -156,7 +162,7 @@ def main():
             classic_gen(topology=args.topology, substrate_area=substrate_area, frequency_database=freq_db)
 
         print(f"\n=== Running Classical baseline: {classic_json} ===", flush=True)
-        run_placer(classic_json, force_cpu=args.cpu, gpu_override=gpu_override, no_plot=args.no_plot)
+        run_placer(classic_json, force_cpu=args.cpu, gpu_override=gpu_override, no_plot=args.no_plot, no_dp=args.no_dp)
 
     # 3. Optional Evaluation
     if args.eval:

@@ -133,5 +133,9 @@
 "deterministic_flag" : {
     "description" : "whether require run-to-run determinism, may have efficiency overhead", 
     "default" : 0
+    },
+"frequency_dp_flag" : {
+    "description" : "whether to run post-legalization frequency-aware detailed placement (1: enabled, 0: disabled)",
+    "default" : 1
     }
 }

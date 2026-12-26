@@ -506,7 +506,7 @@ class BasicPlace(nn.Module):
             logging.info(f"Number of moved node (Greedy legalization) : {num_diff_pos12}")
             self.plot_legalization(params, "Greedy", pos2.data.clone().cpu().numpy())
 
-            if params.frequency_assign:
+            if params.frequency_assign and getattr(params, "frequency_dp_flag", 1):
                 pos2 = frequency_detailed_place(pos2, placedb, params)
 
             legal = self.op_collections.legality_check_op(pos2)
