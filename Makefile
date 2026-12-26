@@ -17,7 +17,7 @@ endif
 TOPOLOGY ?= grid-25
 RUN_ARGS ?= --compare-classical --eval --simulate
 
-.PHONY: help setup docker docker-cpu docker-cuda build shell run clean
+.PHONY: help setup docker docker-cpu docker-cuda build shell run test clean
 
 help:
 	@echo "QPlacer Docker Workflow (detected: $(IMAGE))"
@@ -26,6 +26,7 @@ help:
 	@echo "  make build                     Compile C++ operators inside container"
 	@echo "  make shell                     Open an interactive container shell"
 	@echo "  make run [TOPOLOGY=grid-25]    Run benchmark -> placement -> evaluation"
+	@echo "  make test                      Run end-to-end smoke tests inside container"
 	@echo "  make clean                     Remove build/ and compiled operators/"
 
 setup: docker build
@@ -48,6 +49,10 @@ shell:
 run:
 	docker run --rm $(GPU_FLAGS) -v "$(CURDIR)":/Qplacer -w /Qplacer/qplacer $(IMAGE) \
 		python run_qplacer.py --topology $(TOPOLOGY) $(DEVICE_ARG) $(RUN_ARGS)
+
+test:
+	docker run --rm $(GPU_FLAGS) -v "$(CURDIR)":/Qplacer -w /Qplacer $(IMAGE) \
+		python tests/test_smoke.py
 
 clean:
 	rm -rf build qplacer/operators

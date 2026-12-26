@@ -456,8 +456,6 @@ void legalizeBinCPU(
                 for (int bin_id_offset_y = 0; abs(bin_id_offset_y) < blank_bin_id_dist_y; 
                 bin_id_offset_y = (bin_id_offset_y > 0)? -bin_id_offset_y : -(bin_id_offset_y-1)){
     
-                    // std::cout << "bin_id_offset_y: " << bin_id_offset_y << std::endl;
-
                     int blank_bin_id_y = blank_initial_bin_id_y+bin_id_offset_y;
                     if (blank_bin_id_y < blank_bin_id_yl || blank_bin_id_y+num_node_rows > blank_bin_id_yh) {
                         continue; 
@@ -699,8 +697,6 @@ void legalizeBinCPU(
                         const Blank<T>& blank = blanks[bi];
                         Interval<T> intersect_blank (blank.xl, blank.xh); 
                         T intersect_blank_width = intersect_blank.xh-intersect_blank.xl;
-                        // std::cout << "Checking blank " << bi << " with bounds xl,xh (" << blank.xl << "," << blank.xh << ") | "
-                            // << blank.toString() << std::endl;
 
                         if (intersect_blank_width >= width) {   // If the touched blank is able to put bin cell
                             if (bin_id_offset_y == 0){
@@ -756,7 +752,7 @@ void legalizeBinCPU(
                 } // if (!edge_lengths.empty())
             }
         }
-        std::cout << "counter: " << counter << ", bin_cells[0].size(): " << bin_cells[0].size() << std::endl; 
+        qplacerPrint(kDEBUG, "Standard cell legalization placed %d cells, %zu remaining\n", counter, bin_cells.at(i).size());
         *num_unplaced_cells += bin_cells.at(i).size();
     }
 }

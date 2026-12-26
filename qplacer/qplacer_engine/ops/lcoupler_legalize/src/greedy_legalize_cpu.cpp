@@ -77,33 +77,10 @@ int greedyLegalizationCPU(
         int min_unplaced_node_size_x_host;	 // minimum width in sites 
         int num_iters = floor(log((T)std::min(num_bins_x, num_bins_y))/log(2.0))+1;
 
-		// std::cout << "bin_cells: ";
-        // for (const auto& row : bin_cells) {
-		// 	for (const auto& cell : row) std::cout << cell << " ";
-		// 	std::cout << std::endl;
-        // }
-		// std::cout << "bin_fixed_cells: ";
-        // for (const auto& row : bin_fixed_cells) {
-		// 	for (const auto& cell : row) std::cout << cell << " ";
-		// 	std::cout << std::endl;
-        // }
-		// std::cout << "bin_blanks: " << std::endl;
-		// for (const auto& row : bin_blanks) {
-		// 	for (const auto& blank : row) std::cout << blank.toString() << " ";
-		// 	std::cout << std::endl;
-		// }
-
         for (int iter = 0; iter < num_iters; ++iter){
             qplacerPrint(kDEBUG, "%s iteration %d with %dx%d bins\n", 
 				"Standard cell legalization", iter, num_bins_x, num_bins_y);
             num_unplaced_cells_host = 0; 
-            // countBinObjects(bin_cells); countBinObjects(bin_blanks);
-
-			// for (size_t i = 0; i < num_movable_nodes; ++i) {
-			// std::cout << "i: " << i << " init_x: " << init_x[i] << ", init_y: " << init_y[i]
-			// 	<< " | x: " << x[i] << ", y: " << y[i] << std::endl;
-			// }
-
             milliseconds = clock(); 
             legalizeBinCPU<T>(
 				init_x, init_y, 
